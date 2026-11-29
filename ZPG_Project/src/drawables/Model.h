@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <drawables/Material.h>
 #include <glm/fwd.hpp>
 #include <memory>
 #include <vector>
@@ -103,9 +104,11 @@ class Model {
      * @param shaderProgram Shader program to be used for drawing the model.
      * @param transformation Transformation applied to the model.
      * @param textures Reference to vector with textures.
+     * @param material Reference to material properties.
      */
     void draw(ShaderProgram& shaderProgram, const glm::mat4& transformation,
-            const std::vector<TexturePtr>& textures) const;
+            const std::vector<TexturePtr>& textures,
+            const Material& material) const;
 
   private:
     GLuint m_vao;

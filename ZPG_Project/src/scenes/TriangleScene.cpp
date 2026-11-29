@@ -22,7 +22,7 @@ TriangleScene::TriangleScene(
     ShaderProgram& shaderProgram = this->addShaderProgramFromShaderFiles(
             "_templates\\basic.vert", "_templates\\basic.frag", false);
     DrawableObject& triangleObj = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::TRIANGLE, shaderProgram);
+            false, false, KnownModels::TRIANGLE, shaderProgram);
 
     this->m_rotation = triangleObj.getTransformation()->addNewRotation(0, 0, 1);
     this->m_translation = triangleObj.getTransformation()->addNewTranslation();

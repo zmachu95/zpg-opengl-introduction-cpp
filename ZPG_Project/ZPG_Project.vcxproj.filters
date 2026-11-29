@@ -371,5 +371,8 @@
     <ClInclude Include="include\lighting\LightingManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\drawables\Material.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

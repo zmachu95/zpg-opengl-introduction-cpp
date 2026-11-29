@@ -33,12 +33,17 @@ LightingTestScene::LightingTestScene(
             "lighting_test_scene\\spheres.vert", "_templates\\lighting.frag",
             false);
 
+    DrawableObject& lightObj = this->addDrawableObjectFromKnownModel(
+            false, true, KnownModels::NONE, *this->m_shaderProgram);
+
     const float sphereOffset = 2.0f;
     for (size_t i = 0; i < 4; i++) {
         DrawableObject& sphereObj = this->addDrawableObjectFromKnownModel(
-                false, KnownModels::SPHERE, *this->m_shaderProgram);
+                false, false, KnownModels::SPHERE, *this->m_shaderProgram);
         ScalePtr sphereScale = sphereObj.getTransformation()->addNewScale();
         sphereScale->setScaleTo(0.1f, 0.1f, 0.1f);
+
+        sphereObj.getMaterial().shininessExponent = 4.0f;
 
         TranslationPtr sphereTranslation =
                 sphereObj.getTransformation()->addNewTranslation();
@@ -114,11 +119,8 @@ CameraPtr LightingTestScene::createCamera(
 
 void LightingTestScene::initializeLights() {
     LightingManager::setAmbientFactors(*this->m_shaderProgram, glm::vec3{0.1f});
-    LightingManager::PointLights::setLightsCount(*this->m_shaderProgram, 1);
     LightingManager::PointLights::setLightColor(
             *this->m_shaderProgram, 0, glm::vec3{0.0f});
-    LightingManager::PointLights::setLightShininessExponent(
-            *this->m_shaderProgram, 0, 4.0f);
     LightingManager::PointLights::setLightAttenuation(
             *this->m_shaderProgram, 0, 1.0f, 0.0f, 0.0f);
 }

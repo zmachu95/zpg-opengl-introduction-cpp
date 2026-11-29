@@ -126,20 +126,18 @@ void DrawableObjectInteractionProvider::setClickedWorldCoordinates(
 
 void DrawableObjectInteractionProvider::insertSelectedObjectIntoScene(
         DrawableObject*& insertedObject, ITranslation*& translationPtr) {
-    DrawableObject* insertedObj =
-            this->m_owningScene.insertSelectedObjectIntoScene();
-    if (insertedObj) {
+    insertedObject = this->m_owningScene.insertSelectedObjectIntoScene();
+    if (insertedObject) {
         glm::mat3 transformationWithoutTranslation =
                 this->m_owningScene.getSelectedObject()
                         ->getTransformation()
                         ->getMatrix();
 
         TranslationPtr translation =
-                insertedObj->getTransformation()->addNewTranslation();
-        insertedObj->getTransformation()->addConstant(
+                insertedObject->getTransformation()->addNewTranslation();
+        insertedObject->getTransformation()->addConstant(
                 glm::mat4{transformationWithoutTranslation});
 
-        insertedObject = insertedObj;
         translationPtr = translation.get();
     }
 }
@@ -153,9 +151,9 @@ void DrawableObjectInteractionProvider::insertStaticObject() {
         translation->translateTo(this->m_clickedWorldCoords.x,
                 this->m_clickedWorldCoords.y, this->m_clickedWorldCoords.z);
 
-        printf("Inserted static object with ID %hhd at world "
+        printf("Inserted static object with ID %d at world "
                "coordinates [%f, %f, %f]\n",
-                insertedObj->getId(), this->m_clickedWorldCoords.x,
+                (int)insertedObj->getId(), this->m_clickedWorldCoords.x,
                 this->m_clickedWorldCoords.y, this->m_clickedWorldCoords.z);
     }
 }
@@ -173,9 +171,9 @@ void DrawableObjectInteractionProvider::insertAnimatedObject() {
         translation->translateTo(this->m_lineSegmentStart.x,
                 this->m_lineSegmentStart.y, this->m_lineSegmentStart.z);
 
-        printf("Inserted line-segment-animated object with ID %hhd at world "
+        printf("Inserted line-segment-animated object with ID %d at world "
                "coordinates [%f, %f, %f]\n",
-                insertedObj->getId(), this->m_lineSegmentStart.x,
+                (int)insertedObj->getId(), this->m_lineSegmentStart.x,
                 this->m_lineSegmentStart.y, this->m_lineSegmentStart.z);
     }
 }

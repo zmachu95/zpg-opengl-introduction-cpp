@@ -64,16 +64,18 @@ ForestScene::ForestScene(
 
     // create plain
     DrawableObject& plainObj = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::PLAIN, *this->m_plainShaderProgram);
+            false, false, KnownModels::PLAIN, *this->m_plainShaderProgram);
     ScalePtr plainScale = plainObj.getTransformation()->addNewScale();
     plainScale->setScaleTo(100.f, 100.f, 100.f);
+    plainObj.getMaterial().specularFactors = glm::vec3{0.2f};
 
     // create clock
     DrawableObject& clock = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::CLOCK, *this->m_clockShaderProgram);
+            true, false, KnownModels::CLOCK, *this->m_clockShaderProgram);
     TranslationPtr clockTranslation =
             clock.getTransformation()->addNewTranslation();
     ScalePtr clockScale = clock.getTransformation()->addNewScale();
+    clock.getMaterial().shininessExponent = 128.0f;
 
     clockTranslation->move(0.0f, 8.0f, 0.0f);
     clockScale->setScaleTo(-3.0f, 3.0f, 3.0f);
@@ -85,7 +87,7 @@ ForestScene::ForestScene(
 
     // create moon
     DrawableObject& moonObj = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::MOON, torchbugAndMoonShaderProgram);
+            false, false, KnownModels::MOON, torchbugAndMoonShaderProgram);
     this->m_moonTranslation = moonObj.getTransformation()->addNewTranslation();
 }
 
@@ -96,7 +98,7 @@ void ForestScene::updateSceneContents(
             MOON_X_COORDINATE + cameraPos.x, MOON_Y_COORDINATE, cameraPos.z);
 
     this->drawTorchbugs(deltaT);
-    this->drawClock(deltaT);
+    Wallclock::updateClock(*this->m_clockShaderProgram);
 }
 
 void ForestScene::createRandomTrees(
@@ -110,7 +112,7 @@ void ForestScene::createRandomTrees(
                           + (rand() % 5);
 
         DrawableObject& drawableTree = this->addDrawableObjectFromKnownModel(
-                true, KnownModels::TREE, *this->m_treeShaderProgram);
+                true, false, KnownModels::TREE, *this->m_treeShaderProgram);
         TranslationPtr translation =
                 drawableTree.getTransformation()->addNewTranslation();
         ScalePtr scale = drawableTree.getTransformation()->addNewScale();
@@ -131,7 +133,7 @@ void ForestScene::createRandomBushes(
                           + (rand() % 5);
 
         DrawableObject& drawableBush = this->addDrawableObjectFromKnownModel(
-                true, KnownModels::BUSH, *this->m_bushShaderProgram);
+                true, false, KnownModels::BUSH, *this->m_bushShaderProgram);
         TranslationPtr translation =
                 drawableBush.getTransformation()->addNewTranslation();
         ScalePtr scale = drawableBush.getTransformation()->addNewScale();
@@ -141,43 +143,17 @@ void ForestScene::createRandomBushes(
     }
 }
 
-void ForestScene::drawClock(
-        float deltaT) {
-    time_t currentTime = getCurrentTime();
-    int seconds = convertTimeTtoSeconds(currentTime);
-    int minutes = convertTimeTtoMinutes(currentTime);
-    int hours = convertTimeTtoHours(currentTime);
-
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            SECONDS_PIN_SHADER_MATRIX_NAME,
-            getSecondsPinRotationMatrix(seconds));
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            MINUTES_PIN_SHADER_MATRIX_NAME,
-            getMinutesPinRotationMatrix(minutes, seconds));
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            HOURS_PIN_SHADER_MATRIX_NAME,
-            getHoursPinRotationMatrix(hours, minutes, seconds));
-}
-
 void ForestScene::drawTorchbugs(
         float deltaT) {
-    int i = 0;
-    for (TorchbugData& torchbugData : this->m_torchbugs) {
-        torchbugData.localTranslation->translateTo(
-                0.0f, sinf(glm::radians(torchbugData.phaseAngle_deg)), 0.0f);
-        torchbugData.phaseAngle_deg += 10 * deltaT;
-
-        glm::vec3 worldLocation =
-                torchbugData.torchbug->getTransformation()->getMatrix()
-                * glm::vec4{glm::vec3{0.0f}, 1.0f};
-
-        for (ShaderProgram* shaderProgram : {this->m_bushShaderProgram,
-                     this->m_clockShaderProgram, this->m_plainShaderProgram,
-                     this->m_treeShaderProgram}) {
-            LightingManager::PointLights::setLightPosition(
-                    *shaderProgram, i, worldLocation);
+    for (auto it = m_torchbugs.begin(); it != m_torchbugs.end(); it++) {
+        TranslationPtr localTranslation = it->localTranslation.lock();
+        if (!localTranslation) {
+            it = m_torchbugs.erase(it);
+        } else {
+            localTranslation->translateTo(
+                    0.0f, sinf(glm::radians(it->phaseAngle_deg)), 0.0f);
+            it->phaseAngle_deg += 10 * deltaT;
         }
-        i += 1;
     }
 }
 
@@ -191,7 +167,7 @@ void ForestScene::createRandomTorchbugs(
                           + (rand() % 5);
 
         DrawableObject& torchbug = this->addDrawableObjectFromKnownModel(
-                true, KnownModels::SUN, torchbugsShaderProgram);
+                true, true, KnownModels::SUN, torchbugsShaderProgram);
         TranslationPtr worldTranslation =
                 torchbug.getTransformation()->addNewTranslation();
         TranslationPtr localTranslation =
@@ -200,8 +176,8 @@ void ForestScene::createRandomTorchbugs(
         worldTranslation->translateTo(positionX, positionY, positionZ);
         scale->setScaleTo(0.02f, 0.02f, 0.02f);
 
-        this->m_torchbugs.push_back(TorchbugData{
-                &torchbug, (float)(rand() % 360), localTranslation});
+        this->m_torchbugs.push_back(TorchbugData{(float)(rand() % 360),
+                std::weak_ptr<ITranslation>(localTranslation)});
     }
 }
 
@@ -240,33 +216,29 @@ void ForestScene::initializeLights() {
     for (ShaderProgram* shaderProgram :
             {this->m_bushShaderProgram, this->m_clockShaderProgram,
                     this->m_plainShaderProgram, this->m_treeShaderProgram}) {
-        LightingManager::PointLights::setLightsCount(
-                *shaderProgram, TORCHBUGS_COUNT);
         LightingManager::DirectedLights::setLightsCount(*shaderProgram, 1);
         LightingManager::CameraSpotLight::enable(
                 *shaderProgram, this->m_useFlashlight);
         LightingManager::setAmbientFactors(*shaderProgram, glm::vec3{0.15f});
 
         // define torchbug lights
-        for (int i = 0; i < TORCHBUGS_COUNT; i++) {
+        for (unsigned int i = 0;
+                i < LightingManager::PointLights::getMaxPointLightsCount();
+                i++) {
             LightingManager::PointLights::setLightAttenuation(
                     *shaderProgram, i, 1.0f, 0.8f, 0.2f);
             LightingManager::PointLights::setLightColor(
                     *shaderProgram, i, glm::vec3{0.6f, 0.3f, 0.0f});
-            LightingManager::PointLights::setLightShininessExponent(
-                    *shaderProgram, i, 4.0f);
-            LightingManager::PointLights::setLightSpecularFlag(*shaderProgram,
-                    i, shaderProgram != this->m_plainShaderProgram);
-            LightingManager::PointLights::setLightBlinnFlag(*shaderProgram, i,
-                    shaderProgram != this->m_plainShaderProgram);
+            LightingManager::PointLights::setLightSpecularFlag(
+                    *shaderProgram, i, true);
+            LightingManager::PointLights::setLightBlinnFlag(
+                    *shaderProgram, i, true);
         }
         // define directed moon light
         LightingManager::DirectedLights::setLightDirection(
                 *shaderProgram, 0, glm::vec3{-1.0f, -1.0f, 0.0f});
         LightingManager::DirectedLights::setLightColor(
                 *shaderProgram, 0, glm::vec3{0.2f, 0.18f, 0.18f});
-        LightingManager::DirectedLights::setLightShininessExponent(
-                *shaderProgram, 0, 128.0f);
         LightingManager::DirectedLights::setLightSpecularFlag(
                 *shaderProgram, 0, shaderProgram != this->m_plainShaderProgram);
         LightingManager::DirectedLights::setLightBlinnFlag(
@@ -279,8 +251,6 @@ void ForestScene::initializeLights() {
                 *shaderProgram, 1.0f, 0.05f, 0.01f);
         LightingManager::CameraSpotLight::setColor(
                 *shaderProgram, glm::vec3{0.7f, 0.7f, 1.0f});
-        LightingManager::CameraSpotLight::setShininessExponent(
-                *shaderProgram, 2.0f);
         LightingManager::CameraSpotLight::setSpecularFlag(*shaderProgram, true);
         LightingManager::CameraSpotLight::setBlinnFlag(*shaderProgram, false);
     }

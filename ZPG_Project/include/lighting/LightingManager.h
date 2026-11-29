@@ -41,16 +41,6 @@ void setLightColor(
         ShaderProgram& program, unsigned int index, const glm::vec3& color);
 
 /**
- * @brief Sets the shininess exponent of given directed light in given
- * shader program.
- * @param program The shader program.
- * @param index The index of directed light.
- * @param exponent The new shininess exponent.
- */
-void setLightShininessExponent(
-        ShaderProgram& program, unsigned int index, float exponent);
-
-/**
  * @brief Enables / disables specular effect of given directed light in
  * given shader program.
  * @param program The shader program.
@@ -77,11 +67,27 @@ void setLightBlinnFlag(
 
 namespace PointLights {
 /**
- * @brief Sets the number of point lights in given shader program.
- * @param program The shader program.
- * @param count Number of point lights.
+ * @brief Gets the maximal number of point lights that can be active in a single
+ * scene.
+ * @return The maximal number of point lights that can be active in a single
+ * scene.
  */
-void setLightsCount(ShaderProgram& program, unsigned int count);
+unsigned int getMaxPointLightsCount();
+
+/**
+ * @brief Disables all point lights in given shader program.
+ * @param shaderProgram The shader program.
+ */
+void disableAll(ShaderProgram& shaderProgram);
+
+/**
+ * @brief Sets the enabled / disabled flag of given point light in given shader
+ * program.
+ * @param program The shader program.
+ * @param index The index of point light.
+ * @param value The  enabled / disabled flag value.
+ */
+void setLightEnabled(ShaderProgram& program, unsigned int index, bool value);
 
 /**
  * @brief Sets the position of given point light in given shader
@@ -114,16 +120,6 @@ void setLightAttenuation(ShaderProgram& program, unsigned int index,
  */
 void setLightColor(
         ShaderProgram& program, unsigned int index, const glm::vec3& color);
-
-/**
- * @brief Sets the shininess exponent of given point light in given
- * shader program.
- * @param program The shader program.
- * @param index The index of point light.
- * @param exponent The new shininess exponent.
- */
-void setLightShininessExponent(
-        ShaderProgram& program, unsigned int index, float exponent);
 
 /**
  * @brief Enables / disables specular effect of given point light in
@@ -187,14 +183,6 @@ void setAttenuation(ShaderProgram& program, float constantTerm,
  * @param color The new color.
  */
 void setColor(ShaderProgram& program, const glm::vec3& color);
-
-/**
- * @brief Sets the shininess exponent of camera spot light in given
- * shader program.
- * @param program The shader program.
- * @param exponent The new shininess exponent.
- */
-void setShininessExponent(ShaderProgram& program, float exponent);
 
 /**
  * @brief Enables / disables specular effect of camera spot light in

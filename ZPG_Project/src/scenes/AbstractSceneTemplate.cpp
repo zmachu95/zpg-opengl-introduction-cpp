@@ -6,6 +6,7 @@
 #include "AbstractSceneTemplate.h"
 #include "DrawableObjectInteractionProvider.h"
 #include "SceneRepository.h"
+#include <algorithm>
 #include <cameras/CameraCommonSettings.h>
 #include <cameras/CameraUserInputController.h>
 #include <cameras/PerspectiveCamera.h>
@@ -16,6 +17,7 @@
 #include <drawables/DrawableObject.h>
 #include <drawables/DrawableObjectFactory.h>
 #include <glm/ext/vector_float3.hpp>
+#include <lighting/LightingManager.h>
 #include <memory>
 #include <resources/models/skybox.h>
 #include <shaders/ShaderProgram.h>
@@ -23,7 +25,9 @@
 #include <textures/TextureFactory.h>
 #include <transformations/IGroupedTransformation.h>
 #include <transformations/IScale.h>
+#include <type_traits>
 #include <utility>
+#include <vector>
 
 constexpr float HIGHLIGHTED_OBJECT_SCALE = 1.05f;
 
@@ -65,12 +69,26 @@ void AbstractSceneTemplate::draw(
         this->m_initializedLights = true;
     }
 
+    // update scene contents
     if (deltaT > 0) {
         this->updateSceneContents(deltaT);
         this->m_interactionProvider.animateObjects(deltaT);
         this->updateCamera(deltaT);
     }
 
+    // refresh lights
+    for (auto it = this->m_repository.beginShaderPrograms();
+            it != this->m_repository.endShaderPrograms(); it++) {
+        ShaderProgram& shaderProgram = *it;
+        LightingManager::PointLights::disableAll(shaderProgram);
+
+        for (const auto& idObjAndShaderProgram : this->m_repository) {
+            idObjAndShaderProgram.second.first->updatePointLightPosition(
+                    shaderProgram);
+        }
+    }
+
+    // draw objects
     for (const auto& idObjAndShaderProgram : this->m_repository) {
         stencilModifier(idObjAndShaderProgram.first);
         idObjAndShaderProgram.second.first->draw(
@@ -90,7 +108,7 @@ void AbstractSceneTemplate::highlightSelectedObject(
             // the same transformations
             this->m_selectedObjectClone = std::make_unique<DrawableObject>(
                     this->m_selectedObject->cloneWithoutTransformations(
-                            this->m_selectedObject->getId()));
+                            this->m_selectedObject->getId(), -1));
             this->m_selectedObjectClone->getTransformation()
                     ->addReferenceToAnother(
                             this->m_selectedObject->getTransformation());
@@ -148,7 +166,7 @@ void AbstractSceneTemplate::handleMouseClick(
 DrawableObjectPtr AbstractSceneTemplate::createDefaultSkybox() {
     DrawableObjectPtr skybox =
             DrawableObjectFactory::createDrawableObjectFromVerticesData(0,
-                    skyboxVertices,
+                    DrawableObject::pointLightIndexNone(), skyboxVertices,
                     sizeof(skyboxVertices) / sizeof(skyboxVertices[0]), 1,
                     false);
     skybox->addTexture(TextureFactory::createDefaultSkyBoxTexture());
@@ -163,18 +181,20 @@ ShaderProgram& AbstractSceneTemplate::addShaderProgramFromShaderFiles(
 }
 
 DrawableObject& AbstractSceneTemplate::addDrawableObjectFromVerticesData(
-        bool generateId, const float* verticesData, size_t arrayElementsCount,
+        bool generateId, bool generatePointLightIndex,
+        const float* verticesData, size_t arrayElementsCount,
         unsigned int attributesCount, bool uses2dTextures,
         ShaderProgram& shaderProgram) {
     return this->m_repository.addDrawableObjectFromVerticesData(generateId,
-            verticesData, arrayElementsCount, attributesCount, uses2dTextures,
-            shaderProgram);
+            generatePointLightIndex, verticesData, arrayElementsCount,
+            attributesCount, uses2dTextures, shaderProgram);
 }
 
 DrawableObject& AbstractSceneTemplate::addDrawableObjectFromKnownModel(
-        bool generateId, KnownModels modelType, ShaderProgram& shaderProgram) {
+        bool generateId, bool generatePointLightIndex, KnownModels modelType,
+        ShaderProgram& shaderProgram) {
     return this->m_repository.addDrawableObjectFromKnownModel(
-            generateId, modelType, shaderProgram);
+            generateId, generatePointLightIndex, modelType, shaderProgram);
 }
 
 CameraPtr AbstractSceneTemplate::createDefaultCamera(
@@ -202,8 +222,8 @@ void AbstractSceneTemplate::changeShaderProgram(
                 this->m_repository.changeShaderProgram(*object, newProgram);
         if (!programChanged) {
             printf("Warning! Could not change shader program for drawable "
-                   "object with ID %hhd!\n",
-                    object->getId());
+                   "object with ID %d!\n",
+                    (int)object->getId());
         }
     }
 }
@@ -224,7 +244,7 @@ DrawableObject* AbstractSceneTemplate::getSelectedObject() const {
 void AbstractSceneTemplate::setSelectedObject(
         DrawableObject* object) {
     if (object) {
-        printf("Selected model with ID %hhd.\n", object->getId());
+        printf("Selected model with ID %d.\n", (int)object->getId());
     } else if (this->m_selectedObject && !object) {
         printf("Selection cleared.\n");
     }
@@ -245,8 +265,8 @@ void AbstractSceneTemplate::removeSelectedObjectFromScene() {
     }
 
     if (this->m_repository.removeDrawableObject(*this->m_selectedObject)) {
-        printf("Removed object with ID %hhd.\n",
-                this->m_selectedObject->getId());
+        printf("Removed object with ID %d.\n",
+                (int)this->m_selectedObject->getId());
 
         this->m_selectedObject = nullptr;
         this->m_selectedObjectClone = std::unique_ptr<DrawableObject>{};

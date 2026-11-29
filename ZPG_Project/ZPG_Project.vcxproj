@@ -195,6 +195,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\lighting\LightingManager.h" />
+    <ClInclude Include="include\drawables\Material.h" />
     <ClInclude Include="src\scenes\SceneRepository.h" />
     <ClInclude Include="src\transformations\ConstantTransformation.h" />
     <ClInclude Include="include\application\ApplicationFactory.h" />

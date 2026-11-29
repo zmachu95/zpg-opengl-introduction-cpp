@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <iterator>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -44,6 +45,36 @@ using ObjectAndShader =
 class SceneRepository {
   public:
     /**
+     * @brief Enables iteration over stored shader programs.
+     */
+    class ShaderProgramIterator {
+      public:
+        using value_type = ShaderProgram;
+        using pointer = ShaderProgram*;
+        using reference = ShaderProgram&;
+        using difference_type = std::ptrdiff_t;
+        using iterator_category = std::forward_iterator_tag;
+
+        ShaderProgramIterator() = default;
+
+        reference operator*() const;
+        pointer operator->() const;
+
+        ShaderProgramIterator& operator++();
+        ShaderProgramIterator operator++(int);
+        friend bool operator==(
+                const ShaderProgramIterator& x, const ShaderProgramIterator& y);
+        friend bool operator!=(
+                const ShaderProgramIterator& x, const ShaderProgramIterator& y);
+
+      private:
+        friend class SceneRepository;
+        std::vector<ShaderProgramPtr>::iterator m_iterator;
+
+        ShaderProgramIterator(std::vector<ShaderProgramPtr>::iterator iterator);
+    };
+
+    /**
      * @brief Enables iteration over stored drawable objects and their shaders.
      * @return Constant iterator.
      */
@@ -56,6 +87,18 @@ class SceneRepository {
      * @return Constant iterator.
      */
     std::unordered_multimap<Byte, ObjectAndShader>::const_iterator end() const;
+
+    /**
+     * @brief Enables iteration over stored shader programs.
+     * @return Iterator.
+     */
+    ShaderProgramIterator beginShaderPrograms();
+
+    /**
+     * @brief Enables iteration over stored shader programs.
+     * @return Iterator.
+     */
+    ShaderProgramIterator endShaderPrograms();
 
     /**
      * @brief Finds drawn object by its ID.
@@ -102,6 +145,8 @@ class SceneRepository {
     /**
      * @brief Adds new drawable object into the scene.
      * @param generateId Flag whether the new object should receive unique ID.
+     * @param generatePointLightIndex Flag whether the new object should receive
+     * unique point light index.
      * @param verticesData Array of vertices data.
      * @param arrayElementsCount Total number of elements in the vertices data
      * array.
@@ -112,19 +157,22 @@ class SceneRepository {
      * @return Reference to just created drawable object.
      */
     DrawableObject& addDrawableObjectFromVerticesData(bool generateId,
-            const float* verticesData, size_t arrayElementsCount,
-            unsigned int attributesCount, bool uses2dTextures,
-            ShaderProgram& shaderProgram);
+            bool generatePointLightIndex, const float* verticesData,
+            size_t arrayElementsCount, unsigned int attributesCount,
+            bool uses2dTextures, ShaderProgram& shaderProgram);
 
     /**
      * @brief Adds new drawable object into the scene from known model.
      * @param generateId Flag whether the new object should receive unique ID.
+     * @param generatePointLightIndex Flag whether the new object should receive
+     * unique point light index.
      * @param modelType Type of model to create.
      * @param shaderProgram Shader program to use with the drawable object.
      * @return Reference to just created drawable object.
      */
     DrawableObject& addDrawableObjectFromKnownModel(bool generateId,
-            KnownModels modelType, ShaderProgram& shaderProgram);
+            bool generatePointLightIndex, KnownModels modelType,
+            ShaderProgram& shaderProgram);
 
     /**
      * @brief Adds new shader program into the scene and registers it to
@@ -148,6 +196,12 @@ class SceneRepository {
      * @return ID for drawable object.
      */
     Byte generateId() const;
+
+    /**
+     * @brief Generates unique point light index for drawable objects.
+     * @return Point light index for drawable object.
+     */
+    int generatePointLightIndex() const;
 
   private:
     std::unordered_multimap<Byte, ObjectAndShader>

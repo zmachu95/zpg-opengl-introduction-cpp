@@ -41,106 +41,127 @@ using namespace std::string_literals;
 DrawableObjectFactory DrawableObjectFactory::s_instance{};
 
 DrawableObjectPtr DrawableObjectFactory::createDrawableObjectFromVerticesData(
-        Byte id, const float* verticesData, size_t arrayElementsCount,
-        unsigned int attributesCount, bool uses2dTextures) {
+        Byte id, int pointLightIndex, const float* verticesData,
+        size_t arrayElementsCount, unsigned int attributesCount,
+        bool uses2dTextures) {
     if (ModelPtr cachedModel = s_instance.m_modelsCache[verticesData].lock()) {
-        return std::make_unique<DrawableObject>(cachedModel, id);
+        return std::make_unique<DrawableObject>(
+                cachedModel, id, pointLightIndex);
     }
 
     ModelPtr model = std::make_shared<Model>(Model::fromVerticesData(
             verticesData, arrayElementsCount, attributesCount, uses2dTextures));
 
     s_instance.m_modelsCache[verticesData] = model;
-    return std::make_unique<DrawableObject>(model, id);
+    return std::make_unique<DrawableObject>(model, id, pointLightIndex);
 }
 
 DrawableObjectPtr DrawableObjectFactory::createKnownModel(
-        Byte id, KnownModels modelType) {
+        Byte id, int pointLightIndex, KnownModels modelType) {
     switch (modelType) {
+        case KnownModels::NONE:
+            return std::make_unique<DrawableObject>(
+                    std::shared_ptr<Model>{}, id, pointLightIndex);
         case KnownModels::BUSH:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, bushes, sizeof(bushes) / sizeof(bushes[0]), 2, false);
+                    id, pointLightIndex, bushes,
+                    sizeof(bushes) / sizeof(bushes[0]), 2, false);
         case KnownModels::CLOCK:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, clockModel, sizeof(clockModel) / sizeof(clockModel[0]),
-                    3, false);
+                    id, pointLightIndex, clockModel,
+                    sizeof(clockModel) / sizeof(clockModel[0]), 3, false);
         case KnownModels::EARTH:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, earth, sizeof(earth) / sizeof(earth[0]), 3, false);
+                    id, pointLightIndex, earth,
+                    sizeof(earth) / sizeof(earth[0]), 3, false);
         case KnownModels::FIONA:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, fiona, sizeof(fiona) / sizeof(fiona[0]), 2, true);
+                    id, pointLightIndex, fiona,
+                    sizeof(fiona) / sizeof(fiona[0]), 2, true);
         case KnownModels::GIFT:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, gift, sizeof(gift) / sizeof(gift[0]), 2, false);
+                    id, pointLightIndex, gift, sizeof(gift) / sizeof(gift[0]),
+                    2, false);
         case KnownModels::LOGIN:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, mac0690, sizeof(mac0690) / sizeof(mac0690[0]), 2,
-                    false);
+                    id, pointLightIndex, mac0690,
+                    sizeof(mac0690) / sizeof(mac0690[0]), 2, false);
         case KnownModels::MOON:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, moon, sizeof(moon) / sizeof(moon[0]), 3, false);
+                    id, pointLightIndex, moon, sizeof(moon) / sizeof(moon[0]),
+                    3, false);
         case KnownModels::PLAIN:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, plain, sizeof(plain) / sizeof(plain[0]), 2, false);
+                    id, pointLightIndex, plain,
+                    sizeof(plain) / sizeof(plain[0]), 2, false);
         case KnownModels::SATELLITE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, satellite, sizeof(satellite) / sizeof(satellite[0]), 2,
-                    false);
+                    id, pointLightIndex, satellite,
+                    sizeof(satellite) / sizeof(satellite[0]), 2, false);
         case KnownModels::SHREK:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, shrek, sizeof(shrek) / sizeof(shrek[0]), 2, true);
+                    id, pointLightIndex, shrek,
+                    sizeof(shrek) / sizeof(shrek[0]), 2, true);
         case KnownModels::SPHERE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, sphere, sizeof(sphere) / sizeof(sphere[0]), 2, false);
+                    id, pointLightIndex, sphere,
+                    sizeof(sphere) / sizeof(sphere[0]), 2, false);
         case KnownModels::SUN:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, sun, sizeof(sun) / sizeof(sun[0]), 3, false);
+                    id, pointLightIndex, sun, sizeof(sun) / sizeof(sun[0]), 3,
+                    false);
         case KnownModels::SUZI_FLAT:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, suziFlat, sizeof(suziFlat) / sizeof(suziFlat[0]), 2,
-                    false);
+                    id, pointLightIndex, suziFlat,
+                    sizeof(suziFlat) / sizeof(suziFlat[0]), 2, false);
         case KnownModels::SUZI_SMOOTH:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, suziSmooth, sizeof(suziSmooth) / sizeof(suziSmooth[0]),
-                    2, false);
+                    id, pointLightIndex, suziSmooth,
+                    sizeof(suziSmooth) / sizeof(suziSmooth[0]), 2, false);
         case KnownModels::TOILET:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, toilet, sizeof(toilet) / sizeof(toilet[0]), 2, true);
+                    id, pointLightIndex, toilet,
+                    sizeof(toilet) / sizeof(toilet[0]), 2, true);
         case KnownModels::TREE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, tree, sizeof(tree) / sizeof(tree[0]), 2, false);
+                    id, pointLightIndex, tree, sizeof(tree) / sizeof(tree[0]),
+                    2, false);
         case KnownModels::TRIANGLE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, triangle, sizeof(triangle) / sizeof(triangle[0]), 2,
-                    false);
+                    id, pointLightIndex, triangle,
+                    sizeof(triangle) / sizeof(triangle[0]), 2, false);
         case KnownModels::EB408:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, eb408, sizeof(eb408) / sizeof(eb408[0]), 2, true);
+                    id, pointLightIndex, eb408,
+                    sizeof(eb408) / sizeof(eb408[0]), 2, true);
         case KnownModels::EB408_CASE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, computerCase,
+                    id, pointLightIndex, computerCase,
                     sizeof(computerCase) / sizeof(computerCase[0]), 2, true);
         case KnownModels::EB408_CHAIR:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, chair, sizeof(chair) / sizeof(chair[0]), 2, true);
+                    id, pointLightIndex, chair,
+                    sizeof(chair) / sizeof(chair[0]), 2, true);
         case KnownModels::EB408_DOOR:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, door, sizeof(door) / sizeof(door[0]), 2, true);
+                    id, pointLightIndex, door, sizeof(door) / sizeof(door[0]),
+                    2, true);
         case KnownModels::EB408_DOOR_FRAME:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, doorFrame, sizeof(doorFrame) / sizeof(doorFrame[0]), 2,
-                    true);
+                    id, pointLightIndex, doorFrame,
+                    sizeof(doorFrame) / sizeof(doorFrame[0]), 2, true);
         case KnownModels::EB408_MONITOR:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, monitor, sizeof(monitor) / sizeof(monitor[0]), 2, true);
+                    id, pointLightIndex, monitor,
+                    sizeof(monitor) / sizeof(monitor[0]), 2, true);
         case KnownModels::EB408_TABLE:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, table, sizeof(table) / sizeof(table[0]), 2, true);
+                    id, pointLightIndex, table,
+                    sizeof(table) / sizeof(table[0]), 2, true);
         case KnownModels::EB408_WHITEBOARD:
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
-                    id, whiteboard, sizeof(whiteboard) / sizeof(whiteboard[0]),
-                    2, true);
+                    id, pointLightIndex, whiteboard,
+                    sizeof(whiteboard) / sizeof(whiteboard[0]), 2, true);
         default:
             throw std::invalid_argument("Option "s
                                         + std::to_string((int)modelType)

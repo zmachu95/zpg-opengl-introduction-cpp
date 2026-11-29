@@ -116,13 +116,20 @@ SolarSystemScene::SolarSystemScene(
 
     // models
     DrawableObject& sunModel = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::SUN, *this->m_sunShaderProgram);
+            false, true, KnownModels::SUN, *this->m_sunShaderProgram);
     DrawableObject& earthModel = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::EARTH, *this->m_planetsShaderProgram);
+            false, false, KnownModels::EARTH, *this->m_planetsShaderProgram);
     DrawableObject& moonModel = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::MOON, *this->m_planetsShaderProgram);
-    DrawableObject& satelliteModel = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::SATELLITE, *this->m_satelliteShaderProgram);
+            false, false, KnownModels::MOON, *this->m_planetsShaderProgram);
+    DrawableObject& satelliteModel =
+            this->addDrawableObjectFromKnownModel(false, false,
+                    KnownModels::SATELLITE, *this->m_satelliteShaderProgram);
+
+    // materials
+    sunModel.getMaterial().specularFactors = glm::vec3{0.0f};
+    earthModel.getMaterial().shininessExponent = 6.0f;
+    moonModel.getMaterial().shininessExponent = 6.0f;
+    satelliteModel.getMaterial().shininessExponent = 6.0f;
 
     this->createSunTransformations(sunModel.getTransformation());
     this->createEarthTransformations(earthModel.getTransformation());
@@ -153,12 +160,9 @@ CameraPtr SolarSystemScene::createCamera(
 void SolarSystemScene::initializeLights() {
     for (ShaderProgram* shaderProgram :
             {this->m_planetsShaderProgram, this->m_satelliteShaderProgram}) {
-        LightingManager::PointLights::setLightsCount(*shaderProgram, 1);
         LightingManager::setAmbientFactors(*shaderProgram, glm::vec3{0.3f});
         LightingManager::PointLights::setLightColor(
                 *shaderProgram, 0, glm::vec3{1.0f, 0.8f, 0.8f});
-        LightingManager::PointLights::setLightShininessExponent(
-                *shaderProgram, 0, 6.0f);
         LightingManager::PointLights::setLightAttenuation(
                 *shaderProgram, 0, 1.0f, 0.05f, 0.001f);
         LightingManager::PointLights::setLightSpecularFlag(

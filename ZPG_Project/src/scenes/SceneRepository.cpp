@@ -12,7 +12,9 @@
 #include <shaders/ShaderProgram.h>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
+#include <vector>
 
 DrawableObject* SceneRepository::findObjectById(
         Byte id) const {
@@ -72,13 +74,17 @@ DrawableObject& SceneRepository::makeDrawableObjectCopy(
     ShaderProgram* shaderProgram = this->getShaderProgram(object);
     if (!shaderProgram) {
         printf("WARNING! Could not find shader program for object with ID "
-               "%hhd.\n",
-                object.getId());
+               "%d.\n",
+                (int)object.getId());
         shaderProgram = this->m_shaderPrograms.back().get();
     }
+    int pointLightIndex = object.isPointLight()
+                                  ? this->generatePointLightIndex()
+                                  : DrawableObject::pointLightIndexNone();
 
-    DrawableObjectPtr clonedObjPtr = std::make_unique<DrawableObject>(
-            object.cloneWithoutTransformations(this->generateId()));
+    DrawableObjectPtr clonedObjPtr =
+            std::make_unique<DrawableObject>(object.cloneWithoutTransformations(
+                    this->generateId(), pointLightIndex));
     DrawableObject& clonedObj = *clonedObjPtr.get();
 
     this->m_drawableObjectsAndShadersLookup.insert(
@@ -111,15 +117,19 @@ bool SceneRepository::removeDrawableObject(
 }
 
 DrawableObject& SceneRepository::addDrawableObjectFromVerticesData(
-        bool generateId, const float* verticesData, size_t arrayElementsCount,
+        bool generateId, bool generatePointLightIndex,
+        const float* verticesData, size_t arrayElementsCount,
         unsigned int attributesCount, bool uses2dTextures,
         ShaderProgram& shaderProgram) {
     Byte id = generateId ? this->generateId() : (Byte)0;
+    int pointLightIndex = generatePointLightIndex
+                                  ? this->generatePointLightIndex()
+                                  : DrawableObject::pointLightIndexNone();
 
     DrawableObjectPtr newObj =
             DrawableObjectFactory::createDrawableObjectFromVerticesData(id,
-                    verticesData, arrayElementsCount, attributesCount,
-                    uses2dTextures);
+                    pointLightIndex, verticesData, arrayElementsCount,
+                    attributesCount, uses2dTextures);
     DrawableObject& objRef = *newObj.get();
     this->m_drawableObjectsAndShadersLookup.insert(
             std::pair<Byte, ObjectAndShader>{objRef.getId(),
@@ -129,11 +139,15 @@ DrawableObject& SceneRepository::addDrawableObjectFromVerticesData(
 }
 
 DrawableObject& SceneRepository::addDrawableObjectFromKnownModel(
-        bool generateId, KnownModels modelType, ShaderProgram& shaderProgram) {
+        bool generateId, bool generatePointLightIndex, KnownModels modelType,
+        ShaderProgram& shaderProgram) {
     Byte id = generateId ? this->generateId() : (Byte)0;
+    int pointLightIndex = generatePointLightIndex
+                                  ? this->generatePointLightIndex()
+                                  : DrawableObject::pointLightIndexNone();
 
-    DrawableObjectPtr newObj =
-            DrawableObjectFactory::createKnownModel(id, modelType);
+    DrawableObjectPtr newObj = DrawableObjectFactory::createKnownModel(
+            id, pointLightIndex, modelType);
     DrawableObject& objRef = *newObj.get();
     this->m_drawableObjectsAndShadersLookup.insert(
             std::pair<Byte, ObjectAndShader>{objRef.getId(),
@@ -175,6 +189,28 @@ Byte SceneRepository::generateId() const {
     return id;
 }
 
+int SceneRepository::generatePointLightIndex() const {
+    std::unordered_set<int> usedPointLightIndices{};
+    for (const auto& kvPair : this->m_drawableObjectsAndShadersLookup) {
+        if (kvPair.second.first->isPointLight()) {
+            usedPointLightIndices.insert(
+                    kvPair.second.first->getPointLightIndex());
+        }
+    }
+
+    int newIndex = 0;
+    while (newIndex < INT_MAX) {
+        if (usedPointLightIndices.count(newIndex) == 0) {
+            break;
+        }
+
+        newIndex++;
+    }
+
+    return (newIndex == INT_MAX ? DrawableObject::pointLightIndexNone()
+                                : newIndex);
+}
+
 std::unordered_multimap<Byte, ObjectAndShader>::const_iterator
 SceneRepository::begin() const {
     return this->m_drawableObjectsAndShadersLookup.begin();
@@ -184,3 +220,51 @@ std::unordered_multimap<Byte, ObjectAndShader>::const_iterator
 SceneRepository::end() const {
     return this->m_drawableObjectsAndShadersLookup.end();
 }
+
+SceneRepository::ShaderProgramIterator SceneRepository::beginShaderPrograms() {
+    return ShaderProgramIterator(this->m_shaderPrograms.begin());
+}
+
+SceneRepository::ShaderProgramIterator SceneRepository::endShaderPrograms() {
+    return ShaderProgramIterator(this->m_shaderPrograms.end());
+}
+
+SceneRepository::ShaderProgramIterator::reference
+SceneRepository::ShaderProgramIterator::operator*() const {
+    return *this->m_iterator->get();
+}
+
+SceneRepository::ShaderProgramIterator::pointer
+SceneRepository::ShaderProgramIterator::operator->() const {
+    return this->m_iterator->get();
+}
+
+SceneRepository::ShaderProgramIterator&
+SceneRepository::ShaderProgramIterator::operator++() {
+    ++this->m_iterator;
+    return *this;
+}
+
+SceneRepository::ShaderProgramIterator
+SceneRepository::ShaderProgramIterator::operator++(
+        int) {
+    ShaderProgramIterator temp = *this;
+    ++(*this);
+    return temp;
+}
+
+bool operator==(
+        const SceneRepository::ShaderProgramIterator& x,
+        const SceneRepository::ShaderProgramIterator& y) {
+    return x.m_iterator == y.m_iterator;
+}
+
+bool operator!=(
+        const SceneRepository::ShaderProgramIterator& x,
+        const SceneRepository::ShaderProgramIterator& y) {
+    return !(x == y);
+}
+
+SceneRepository::ShaderProgramIterator::ShaderProgramIterator(
+        std::vector<ShaderProgramPtr>::iterator iterator)
+    : m_iterator{iterator} {}

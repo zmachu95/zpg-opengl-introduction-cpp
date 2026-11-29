@@ -52,26 +52,13 @@ ClassroomScene::ClassroomScene(
 
 void ClassroomScene::updateSceneContents(
         float deltaT) {
-    time_t currentTime = getCurrentTime();
-    int seconds = convertTimeTtoSeconds(currentTime);
-    int minutes = convertTimeTtoMinutes(currentTime);
-    int hours = convertTimeTtoHours(currentTime);
-
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            SECONDS_PIN_SHADER_MATRIX_NAME,
-            getSecondsPinRotationMatrix(seconds));
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            MINUTES_PIN_SHADER_MATRIX_NAME,
-            getMinutesPinRotationMatrix(minutes, seconds));
-    this->m_clockShaderProgram->setSupplementalUniformMatrix(
-            HOURS_PIN_SHADER_MATRIX_NAME,
-            getHoursPinRotationMatrix(hours, minutes, seconds));
+    Wallclock::updateClock(*this->m_clockShaderProgram);
 }
 
 void ClassroomScene::createTableWithChairsAndPcs(
         float x, float z) {
     DrawableObject* newTable = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_TABLE, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_TABLE, *this->m_shaderProgram);
     newTable->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\table.png", TexturingUnit::UNIT0));
     TranslationPtr tableTranslation =
@@ -85,7 +72,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     tableRotationZ->setAngle(90.0f);
 
     DrawableObject* firstChair = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
     firstChair->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\chair.png", TexturingUnit::UNIT0));
     TranslationPtr firstChairTranslation =
@@ -99,7 +86,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     firstChairRotationZ->setAngle(-90.0f);
 
     DrawableObject* secondChair = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
     secondChair->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\chair.png", TexturingUnit::UNIT0));
     TranslationPtr secondChairTranslation =
@@ -113,7 +100,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     secondChairRotationZ->setAngle(-90.0f);
 
     DrawableObject* firstCase = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CASE, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CASE, *this->m_shaderProgram);
     firstCase->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\case.png", TexturingUnit::UNIT0));
     TranslationPtr firstCaseTranslation =
@@ -129,7 +116,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     firstCaseScale->setScaleTo(1.2f, 1.2f, 1.2f);
 
     DrawableObject* secondCase = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CASE, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CASE, *this->m_shaderProgram);
     secondCase->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\case.png", TexturingUnit::UNIT0));
     TranslationPtr secondCaseTranslation =
@@ -145,7 +132,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     secondCaseScale->setScaleTo(1.2f, 1.2f, 1.2f);
 
     DrawableObject* firstMonitor = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
     firstMonitor->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\monitor.png", TexturingUnit::UNIT0));
     TranslationPtr firstMonitorTranslation =
@@ -162,7 +149,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
     firstMonitorScale->setScaleTo(0.01f, 0.01f, 0.01f);
 
     DrawableObject* secondMonitor = &this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
     secondMonitor->addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\monitor.png", TexturingUnit::UNIT0));
     TranslationPtr secondMonitorTranslation =
@@ -183,7 +170,7 @@ void ClassroomScene::createTableWithChairsAndPcs(
 
 void ClassroomScene::initializeClassroom() {
     DrawableObject& classroom = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408, *this->m_shaderProgram);
+            true, false, KnownModels::EB408, *this->m_shaderProgram);
     classroom.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\eb408.png", TexturingUnit::UNIT0));
     RotationPtr classroomRotationX =
@@ -191,7 +178,7 @@ void ClassroomScene::initializeClassroom() {
     classroomRotationX->setAngle(-90.0f);
 
     DrawableObject& clock = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::CLOCK, *this->m_clockShaderProgram);
+            true, false, KnownModels::CLOCK, *this->m_clockShaderProgram);
     TranslationPtr clockTranslation =
             clock.getTransformation()->addNewTranslation();
     RotationPtr clockRotation =
@@ -202,7 +189,7 @@ void ClassroomScene::initializeClassroom() {
     clockScale->setScaleTo(-0.3f, 0.3f, 0.3f);
 
     DrawableObject& doorObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_DOOR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_DOOR, *this->m_shaderProgram);
     doorObj.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\doorAndFrame.png", TexturingUnit::UNIT0));
     TranslationPtr doorTranslation =
@@ -213,7 +200,7 @@ void ClassroomScene::initializeClassroom() {
     doorRotationX->setAngle(-90.0f);
 
     DrawableObject& doorFrameObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_DOOR_FRAME, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_DOOR_FRAME, *this->m_shaderProgram);
     doorFrameObj.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\doorAndFrame.png", TexturingUnit::UNIT0));
     TranslationPtr doorFrameTranslation =
@@ -224,7 +211,7 @@ void ClassroomScene::initializeClassroom() {
     doorFrameRotationX->setAngle(-90.0f);
 
     DrawableObject& shrekObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::SHREK, *this->m_shaderProgram);
+            true, false, KnownModels::SHREK, *this->m_shaderProgram);
     shrekObj.addTexture(TextureFactory::create2dTextureFromFile(
             "shrek_fiona\\shrek.png", TexturingUnit::UNIT0));
     TranslationPtr shrekTranslation =
@@ -238,7 +225,7 @@ void ClassroomScene::initializeClassroom() {
     shrekRotationZ->setAngle(90.0f);
 
     DrawableObject& toiletObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::TOILET, *this->m_shaderProgram);
+            true, false, KnownModels::TOILET, *this->m_shaderProgram);
     toiletObj.addTexture(TextureFactory::create2dTextureFromFile(
             "shrek_fiona\\toilet.jpg", TexturingUnit::UNIT0));
     TranslationPtr toiletTranslation =
@@ -254,7 +241,7 @@ void ClassroomScene::initializeClassroom() {
     toiletScale->setScaleTo(0.1f, 0.1f, 0.1f);
 
     DrawableObject& whiteboardObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_WHITEBOARD, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_WHITEBOARD, *this->m_shaderProgram);
     whiteboardObj.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\whiteboard.png", TexturingUnit::UNIT0));
     TranslationPtr whiteboardTranslation =
@@ -265,7 +252,7 @@ void ClassroomScene::initializeClassroom() {
     whiteboardRotation->setAngle(-90.0f);
 
     DrawableObject& teacherChair = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CHAIR, *this->m_shaderProgram);
     teacherChair.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\chair.png", TexturingUnit::UNIT0));
     TranslationPtr teacherChairTranslation =
@@ -276,7 +263,7 @@ void ClassroomScene::initializeClassroom() {
     teacherChairRotation->setAngle(-90.0f);
 
     DrawableObject& teacherTable = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_TABLE, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_TABLE, *this->m_shaderProgram);
     teacherTable.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\table.png", TexturingUnit::UNIT0));
     TranslationPtr teacherTableTranslation =
@@ -290,7 +277,7 @@ void ClassroomScene::initializeClassroom() {
     teacherTableRotationZ->setAngle(-90.0f);
 
     DrawableObject& teacherCase = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_CASE, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_CASE, *this->m_shaderProgram);
     teacherCase.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\case.png", TexturingUnit::UNIT0));
     TranslationPtr teacherCaseTranslation =
@@ -306,7 +293,7 @@ void ClassroomScene::initializeClassroom() {
     teacherCaseScale->setScaleTo(1.2f, 1.2f, 1.2f);
 
     DrawableObject& teacherMonitor = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
+            true, false, KnownModels::EB408_MONITOR, *this->m_shaderProgram);
     teacherMonitor.addTexture(TextureFactory::create2dTextureFromFile(
             "eb408\\monitor.png", TexturingUnit::UNIT0));
     TranslationPtr teacherMonitorTranslation =
@@ -374,8 +361,6 @@ void ClassroomScene::initializeLights() {
                 *shaderProgram, 0, glm::vec3{-0.8f, -0.5f, -0.2f});
         LightingManager::DirectedLights::setLightColor(
                 *shaderProgram, 0, glm::vec3{0.1f, 0.08f, 0.08f});
-        LightingManager::DirectedLights::setLightShininessExponent(
-                *shaderProgram, 0, 128.0f);
         LightingManager::DirectedLights::setLightSpecularFlag(
                 *shaderProgram, 0, false);
         LightingManager::DirectedLights::setLightBlinnFlag(
@@ -388,8 +373,6 @@ void ClassroomScene::initializeLights() {
                 *shaderProgram, 1.0f, 0.3f, 0.01f);
         LightingManager::CameraSpotLight::setColor(
                 *shaderProgram, glm::vec3{0.7f, 0.7f, 1.0f});
-        LightingManager::CameraSpotLight::setShininessExponent(
-                *shaderProgram, 2.0f);
         LightingManager::CameraSpotLight::setSpecularFlag(*shaderProgram, true);
         LightingManager::CameraSpotLight::setBlinnFlag(*shaderProgram, true);
     }

@@ -9,11 +9,16 @@
 #define NUMBER_OF_SPOT_LIGHTS 1
 #define NUMBER_OF_DIRECTED_LIGHTS 1
 
+struct Material {
+    vec3 diffuseFactors;
+    vec3 specularFactors;
+    float shininessExponent;
+};
+
 struct DirectedLight {
     vec3 direction;
     
     vec3 color;
-    float shininessExponent;
 
     bool useSpecular;
     bool useBlinn;
@@ -26,8 +31,8 @@ struct PointLight {
     float attLinear;
     float attQuadratic;
 
+    bool enabled;
     vec3 color;
-    float shininessExponent;
 
     bool useSpecular;
     bool useBlinn;
@@ -43,7 +48,6 @@ struct SpotLight {
     float attQuadratic;
 
     vec3 color;
-    float shininessExponent;
 
     bool useSpecular;
     bool useBlinn;
@@ -62,9 +66,9 @@ uniform vec3 cameraPosition = vec3(0.0f);
 uniform vec3 cameraViewDirection = vec3(0.0f);
 
 uniform vec3 ambientFactors = vec3(1.0f);
+uniform Material material;
 
 uniform int directedLightsCount = 0;
-uniform int pointLightsCount = 0;
 uniform int spotLightsCount = 0;
 
 uniform PointLight pointLights[NUMBER_OF_POINT_LIGHTS];
@@ -79,7 +83,8 @@ float calculateAttenuation(
     
     float linearTerm = attLinear * distanceToLight;
     float quadTerm = attQuadratic * distanceToLight * distanceToLight;
-    return 1.0f / (attConstant + linearTerm + quadTerm);
+    float netAttenuation = attConstant + linearTerm + quadTerm;
+    return 1.0f / (netAttenuation <= 0.0f ? 1.0f : netAttenuation);
 }
 
 float calculateDiffusionIntensity(
@@ -122,11 +127,15 @@ void main()
     vec4 baseColor = usesTextures 
                         ? texture(texture0, texCoords) 
                         : vec4(vertexColor, 1.0f);
-    vec3 finalColor = ambientFactors * baseColor.xyz;
+    vec3 finalColor = material.diffuseFactors * ambientFactors * baseColor.xyz;
     
 
     // point lights
-    for (int i = 0; i < pointLightsCount; i++) {
+    for (int i = 0; i < NUMBER_OF_POINT_LIGHTS; i++) {
+        if (!pointLights[i].enabled) {
+            continue;
+        }
+
         vec3 toLightVector = pointLights[i].position - vertexPosition;
         float toLightDistance = length(toLightVector);
         vec3 normalizedToLightVector = toLightVector / toLightDistance;
@@ -148,10 +157,10 @@ void main()
                                                 normalizedVertexNormal,
                                                 normalizedToCameraVector));
         
-        vec3 diffuseComponent = attenuation
+        vec3 diffuseComponent = attenuation * material.diffuseFactors
                 * diffuseFactor * pointLights[i].color * baseColor.xyz;
-        vec3 specularComponent = attenuation
-                * pow(specularFactor, pointLights[i].shininessExponent) * pointLights[i].color;
+        vec3 specularComponent = attenuation * material.specularFactors
+                * pow(specularFactor, material.shininessExponent) * pointLights[i].color;
 
         finalColor += diffuseComponent + specularComponent;
     }
@@ -174,10 +183,10 @@ void main()
                                                 normalizedVertexNormal,
                                                 normalizedToCameraVector));
         
-        vec3 diffuseComponent = 
-            diffuseFactor * directedLights[i].color * baseColor.xyz;
-        vec3 specularComponent = 
-            pow(specularFactor, directedLights[i].shininessExponent) * directedLights[i].color;
+        vec3 diffuseComponent = material.diffuseFactors
+            * diffuseFactor * directedLights[i].color * baseColor.xyz;
+        vec3 specularComponent = material.specularFactors
+            * pow(specularFactor, material.shininessExponent) * directedLights[i].color;
 
         finalColor += diffuseComponent + specularComponent;
     }
@@ -185,9 +194,7 @@ void main()
 
     // spot lights
     for (int i = 0; i < spotLightsCount; i++) {
-        float toLightDistance = length(toCameraDistance);
-
-        float attenuation = calculateAttenuation(toLightDistance, 
+        float attenuation = calculateAttenuation(toCameraDistance, 
                 spotLights[i].attConstant, spotLights[i].attLinear, 
                 spotLights[i].attQuadratic);
         float overallIntensity = calculateSpotLightOverallIntensity(
@@ -208,10 +215,10 @@ void main()
                                                 normalizedVertexNormal,
                                                 normalizedToCameraVector));
         
-        vec3 diffuseComponent = overallIntensity * attenuation
+        vec3 diffuseComponent = overallIntensity * attenuation * material.diffuseFactors
                 * diffuseFactor * spotLights[i].color * baseColor.xyz;
-        vec3 specularComponent = overallIntensity * attenuation
-                * pow(specularFactor, spotLights[i].shininessExponent) * spotLights[i].color;
+        vec3 specularComponent = overallIntensity * attenuation * material.specularFactors
+                * pow(specularFactor, material.shininessExponent) * spotLights[i].color;
 
         finalColor += diffuseComponent + specularComponent;
     }

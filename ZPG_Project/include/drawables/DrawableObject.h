@@ -4,8 +4,10 @@
 
 #pragma once
 
+#include <drawables/Material.h>
 #include <memory>
 #include <transformations/IGroupedTransformation.h>
+#include <type_traits>
 #include <vector>
 
 class ITexture;
@@ -37,8 +39,9 @@ class DrawableObject {
      * @brief DrawableObject standard constructor.
      * @param model The model to bind.
      * @param id ID to assign.
+     * @param pointLightIndex Point light index to assign.
      */
-    DrawableObject(const ModelPtr& model, Byte id);
+    DrawableObject(const ModelPtr& model, Byte id, int pointLightIndex);
 
     /**
      * @brief DrawableObject copy constructor. This constructor is deleted to
@@ -74,13 +77,21 @@ class DrawableObject {
      * ID. Only textures are copied to the clone; transformations are completely
      * ignored.
      * @param newId The ID assigned to the new copy.
+     * @param newLightIndex The point light index assigned to the new copy.
      * @return Standalone clone with given ID.
      */
-    DrawableObject cloneWithoutTransformations(Byte newId) const;
+    DrawableObject cloneWithoutTransformations(
+            Byte newId, int newLightIndex) const;
 
     /*
      *
      */
+
+    /**
+     * @brief Gets point light index value for non-light objects.
+     * @return Pointlight index value for non-light objects.
+     */
+    static int pointLightIndexNone();
 
     /**
      * @brief Gets this object's ID.
@@ -89,10 +100,28 @@ class DrawableObject {
     Byte getId() const;
 
     /**
+     * @brief Gets the object's point light index.
+     * @return This object's point light index.
+     */
+    int getPointLightIndex() const;
+
+    /**
+     * @brief Gets the object's material.
+     * @return The material for lighting purposes.
+     */
+    Material& getMaterial();
+
+    /**
      * @brief Gets the spatial transformation.
      * @return Reference to GroupedTransformation object.
      */
     GroupedTransformationPtr getTransformation();
+
+    /**
+     * @brief Checks whether the object is a point light.
+     * @return true if the object is a point light, otherwise returns false.
+     */
+    bool isPointLight() const;
 
     /*
      *
@@ -103,6 +132,13 @@ class DrawableObject {
      * @param shaderProgram Shader program to be used for drawing the model.
      */
     void draw(ShaderProgram& shaderProgram);
+
+    /**
+     * @brief Updates the position of a point light represented by this object
+     * in given shader program.
+     * @param shaderProgram The shader program.
+     */
+    void updatePointLightPosition(ShaderProgram& shaderProgram);
 
     /*
      *
@@ -115,8 +151,16 @@ class DrawableObject {
      */
     DrawableObject& addTexture(const TexturePtr& texture);
 
+    /**
+     * @brief Sets the object's material.
+     * @param material The new material to set.
+     */
+    void setMaterial(const Material& material);
+
   private:
     Byte m_id;
+    int m_pointLightIdx;
+    Material m_material;
     ModelPtr m_model;
     GroupedTransformationPtr m_transformation;
     std::vector<TexturePtr> m_textures;

@@ -236,6 +236,8 @@ class AbstractSceneTemplate : public IScene, public ISceneMediator {
     /**
      * @brief Adds new drawable object into the scene.
      * @param generateId Flag whether the new object should receive unique ID.
+     * @param generatePointLightIndex Flag whether the new object should receive
+     * unique point light index.
      * @param verticesData Array of vertices data.
      * @param arrayElementsCount Total number of elements in the vertices data
      * array.
@@ -246,19 +248,22 @@ class AbstractSceneTemplate : public IScene, public ISceneMediator {
      * @return Reference to just created drawable object.
      */
     DrawableObject& addDrawableObjectFromVerticesData(bool generateId,
-            const float* verticesData, size_t arrayElementsCount,
-            unsigned int attributesCount, bool uses2dTextures,
-            ShaderProgram& shaderProgram);
+            bool generatePointLightIndex, const float* verticesData,
+            size_t arrayElementsCount, unsigned int attributesCount,
+            bool uses2dTextures, ShaderProgram& shaderProgram);
 
     /**
      * @brief Adds new drawable object into the scene from known model.
      * @param generateId Flag whether the new object should receive unique ID.
+     * @param generatePointLightIndex Flag whether the new object should receive
+     * unique point light index.
      * @param modelType Type of model to create.
      * @param shaderProgram Shader program to use with the drawable object.
      * @return Reference to just created drawable object.
      */
     DrawableObject& addDrawableObjectFromKnownModel(bool generateId,
-            KnownModels modelType, ShaderProgram& shaderProgram);
+            bool generatePointLightIndex, KnownModels modelType,
+            ShaderProgram& shaderProgram);
 
     /**
      * @brief Adds new shader program into the scene.

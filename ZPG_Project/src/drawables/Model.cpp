@@ -9,6 +9,7 @@
 #include "Model.h"
 #include <shaders/ShaderProgram.h>
 
+#include <drawables/Material.h>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -27,6 +28,24 @@ constexpr int DIMENSIONS_COUNT = 3;
  * @brief Number of values needed for textures.
  */
 constexpr int TEXTURE_DIMS_COUNT = 2;
+
+/**
+ * @brief Name of shader uniform variable with material diffuse factors.
+ */
+static const std::string MATERIAL_DIFFUSE_FACTOR_UNIFORM_VAR =
+        "material.diffuseFactors";
+
+/**
+ * @brief Name of shader uniform variable with material specular factors.
+ */
+static const std::string MATERIAL_SPECULAR_FACTOR_UNIFORM_VAR =
+        "material.specularFactors";
+
+/**
+ * @brief Name of shader uniform variable with material shininess exponent.
+ */
+static const std::string MATERIAL_SHININESS_EXPONENT_FACTOR_UNIFORM_VAR =
+        "material.shininessExponent";
 
 Model::Model(
         GLuint vao, GLuint vbo, GLsizei verticeCount)
@@ -139,7 +158,8 @@ const GLsizei Model::getVerticesCount() const { return this->m_verticesCount; }
 
 void Model::draw(
         ShaderProgram& shaderProgram, const glm::mat4& transformation,
-        const std::vector<TexturePtr>& textures) const {
+        const std::vector<TexturePtr>& textures,
+        const Material& material) const {
     if (this->m_vao != 0 && this->m_vbo != 0) {
         shaderProgram.use(transformation, textures);
 
@@ -148,6 +168,15 @@ void Model::draw(
             glActiveTexture(texture->getTexturingUnit());
             glBindTexture(texture->getTextureTarget(), texture->getId());
         }
+
+        // apply material constants
+        shaderProgram.setSupplementalUniformVector(
+                MATERIAL_DIFFUSE_FACTOR_UNIFORM_VAR, material.diffuseFactors);
+        shaderProgram.setSupplementalUniformVector(
+                MATERIAL_SPECULAR_FACTOR_UNIFORM_VAR, material.specularFactors);
+        shaderProgram.setSupplementalUniformFloatValue(
+                MATERIAL_SHININESS_EXPONENT_FACTOR_UNIFORM_VAR,
+                material.shininessExponent);
 
         // make draw call
         glBindVertexArray(this->m_vao);

@@ -6,7 +6,6 @@
 
 #include "AbstractSceneTemplate.h"
 #include <memory>
-#include <type_traits>
 #include <vector>
 
 class DrawableObject;
@@ -25,9 +24,8 @@ using TranslationPtr = std::shared_ptr<ITranslation>;
  * @brief Holds torchbug data.
  */
 struct TorchbugData {
-    DrawableObject* torchbug;
     float phaseAngle_deg;
-    TranslationPtr localTranslation;
+    std::weak_ptr<ITranslation> localTranslation;
 };
 
 /**
@@ -92,12 +90,6 @@ class ForestScene : public AbstractSceneTemplate {
      * @param treesCount Number of bushes to create.
      */
     void createRandomBushes(const int bushesCount);
-
-    /**
-     * @brief Draws clock with current system time.
-     * @param deltaT Time elapsed since the last drawn frame.
-     */
-    void drawClock(float deltaT);
 
     /**
      * @brief Provides logic for drawing torchbugs in the scene.

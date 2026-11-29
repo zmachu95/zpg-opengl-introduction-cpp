@@ -19,23 +19,10 @@ WallclockScene::WallclockScene(
     this->m_shaderProgram = &this->addShaderProgramFromShaderFiles(
             "wallclock_scene\\clock.vert", "_templates\\basic.frag", false);
     DrawableObject& clock = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::CLOCK, *this->m_shaderProgram);
+            false, false, KnownModels::CLOCK, *this->m_shaderProgram);
 }
 
 void WallclockScene::updateSceneContents(
         float deltaT) {
-    time_t currentTime = getCurrentTime();
-    int seconds = convertTimeTtoSeconds(currentTime);
-    int minutes = convertTimeTtoMinutes(currentTime);
-    int hours = convertTimeTtoHours(currentTime);
-
-    this->m_shaderProgram->setSupplementalUniformMatrix(
-            SECONDS_PIN_SHADER_MATRIX_NAME,
-            getSecondsPinRotationMatrix(seconds));
-    this->m_shaderProgram->setSupplementalUniformMatrix(
-            MINUTES_PIN_SHADER_MATRIX_NAME,
-            getMinutesPinRotationMatrix(minutes, seconds));
-    this->m_shaderProgram->setSupplementalUniformMatrix(
-            HOURS_PIN_SHADER_MATRIX_NAME,
-            getHoursPinRotationMatrix(hours, minutes, seconds));
+    Wallclock::updateClock(*this->m_shaderProgram);
 }

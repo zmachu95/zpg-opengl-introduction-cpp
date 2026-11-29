@@ -25,7 +25,7 @@ LoginScene::LoginScene(
             "_templates\\basic.vert", "_templates\\basic.frag", false);
 
     DrawableObject& login = this->addDrawableObjectFromKnownModel(
-            false, KnownModels::LOGIN, shaderProgram);
+            false, false, KnownModels::LOGIN, shaderProgram);
 
     this->m_rotation =
             login.getTransformation()->addNewRotation(0.0f, 1.0f, 0.0f);

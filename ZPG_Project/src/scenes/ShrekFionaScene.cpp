@@ -23,7 +23,7 @@ ShrekFionaScene::ShrekFionaScene(
             "_templates\\basic.vert", "_templates\\lighting.frag", false);
 
     DrawableObject& shrekObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::SHREK, shaderProgram);
+            true, false, KnownModels::SHREK, shaderProgram);
     shrekObj.addTexture(TextureFactory::create2dTextureFromFile(
             "shrek_fiona\\shrek.png", TexturingUnit::UNIT0));
     RotationPtr shrekRotation =
@@ -31,7 +31,7 @@ ShrekFionaScene::ShrekFionaScene(
     shrekRotation->setAngle(-90.0f);
 
     DrawableObject& fionaObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::FIONA, shaderProgram);
+            true, false, KnownModels::FIONA, shaderProgram);
     fionaObj.addTexture(TextureFactory::create2dTextureFromFile(
             "shrek_fiona\\fiona.png", TexturingUnit::UNIT0));
     RotationPtr fionaRotation =
@@ -39,7 +39,7 @@ ShrekFionaScene::ShrekFionaScene(
     fionaRotation->setAngle(-90.0f);
 
     DrawableObject& toiletObj = this->addDrawableObjectFromKnownModel(
-            true, KnownModels::TOILET, shaderProgram);
+            true, false, KnownModels::TOILET, shaderProgram);
     toiletObj.addTexture(TextureFactory::create2dTextureFromFile(
             "shrek_fiona\\toilet.jpg", TexturingUnit::UNIT0));
     RotationPtr toiletRotation =

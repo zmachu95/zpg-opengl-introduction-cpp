@@ -19,6 +19,7 @@ constexpr unsigned int MAX_POINT_LIGHTS_COUNT = 50;
  */
 constexpr unsigned int MAX_DIRECTED_LIGHTS_COUNT = 1;
 
+const std::string ENABLED_PROPERTY = ".enabled";
 const std::string DIRECTION_PROPERTY = ".direction";
 const std::string COLOR_PROPERTY = ".color";
 const std::string SHININESS_EXPONENT_PROPERTY = ".shininessExponent";
@@ -95,18 +96,7 @@ void LightingManager::DirectedLights::setLightsCount(
                                     + " directed lights!"};
     }
 
-    program.setSupplementalUniformIntValue("directedLightsCount", count);
-}
-
-void LightingManager::PointLights::setLightsCount(
-        ShaderProgram& program, unsigned int count) {
-    if (count > MAX_POINT_LIGHTS_COUNT) {
-        throw std::invalid_argument{"Cannot set more than "s
-                                    + std::to_string(MAX_POINT_LIGHTS_COUNT)
-                                    + " point lights!"};
-    }
-
-    program.setSupplementalUniformIntValue("pointLightsCount", count);
+    program.setSupplementalUniformIntValue("directedLightsCount", (int)count);
 }
 
 void LightingManager::CameraSpotLight::enable(
@@ -137,16 +127,6 @@ void LightingManager::DirectedLights::setLightColor(
             getDirectedLightArrayElementText(index) + COLOR_PROPERTY, color);
 }
 
-void LightingManager::DirectedLights::setLightShininessExponent(
-        ShaderProgram& program, unsigned int index, float exponent) {
-    validateDirectedLightIndex(index);
-
-    program.setSupplementalUniformFloatValue(
-            getDirectedLightArrayElementText(index)
-                    + SHININESS_EXPONENT_PROPERTY,
-            exponent);
-}
-
 void LightingManager::DirectedLights::setLightSpecularFlag(
         ShaderProgram& program, unsigned int index, bool applySpecular) {
     validateDirectedLightIndex(index);
@@ -163,6 +143,26 @@ void LightingManager::DirectedLights::setLightBlinnFlag(
     program.setSupplementalUniformBoolValue(
             getDirectedLightArrayElementText(index) + USE_BLINN_PROPERTY,
             applyBlinn);
+}
+
+unsigned int LightingManager::PointLights::getMaxPointLightsCount() {
+    return MAX_POINT_LIGHTS_COUNT;
+}
+
+void LightingManager::PointLights::disableAll(
+        ShaderProgram& shaderProgram) {
+    for (unsigned int i = 0; i < MAX_POINT_LIGHTS_COUNT; i++) {
+        shaderProgram.setSupplementalUniformBoolValue(
+                getPointLightArrayElementText(i) + ENABLED_PROPERTY, false);
+    }
+}
+
+void LightingManager::PointLights::setLightEnabled(
+        ShaderProgram& program, unsigned int index, bool value) {
+    validatePointLightIndex(index);
+
+    program.setSupplementalUniformBoolValue(
+            getPointLightArrayElementText(index) + ENABLED_PROPERTY, value);
 }
 
 void LightingManager::PointLights::setLightPosition(
@@ -195,15 +195,6 @@ void LightingManager::PointLights::setLightColor(
 
     program.setSupplementalUniformVector(
             getPointLightArrayElementText(index) + COLOR_PROPERTY, color);
-}
-
-void LightingManager::PointLights::setLightShininessExponent(
-        ShaderProgram& program, unsigned int index, float exponent) {
-    validatePointLightIndex(index);
-
-    program.setSupplementalUniformFloatValue(
-            getPointLightArrayElementText(index) + SHININESS_EXPONENT_PROPERTY,
-            exponent);
 }
 
 void LightingManager::PointLights::setLightSpecularFlag(
@@ -250,13 +241,6 @@ void LightingManager::CameraSpotLight::setColor(
         ShaderProgram& program, const glm::vec3& color) {
     program.setSupplementalUniformVector(
             getSpotLightArrayElementText(0) + COLOR_PROPERTY, color);
-}
-
-void LightingManager::CameraSpotLight::setShininessExponent(
-        ShaderProgram& program, float exponent) {
-    program.setSupplementalUniformFloatValue(
-            getSpotLightArrayElementText(0) + SHININESS_EXPONENT_PROPERTY,
-            exponent);
 }
 
 void LightingManager::CameraSpotLight::setSpecularFlag(

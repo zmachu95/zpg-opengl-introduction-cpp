@@ -35,6 +35,8 @@ using DrawableObjectPtr = std::unique_ptr<DrawableObject>;
  * @brief Enlists known models for quick creation.
  */
 enum class KnownModels {
+    NONE,
+
     BUSH,
     CLOCK,
     EARTH,
@@ -71,6 +73,7 @@ class DrawableObjectFactory {
     /**
      * @brief Creates drawable object from supplied vertices data.
      * @param id Assigned object ID.
+     * @param pointLightIndex Assigned point light index.
      * @param verticesData Array of vertices data.
      * @param arrayElementsCount Total number of elements in the vertices data
      * array.
@@ -82,16 +85,19 @@ class DrawableObjectFactory {
      * correspond with total array elements count.
      */
     static DrawableObjectPtr createDrawableObjectFromVerticesData(Byte id,
-            const float* verticesData, size_t arrayElementsCount,
-            unsigned int attributesCount, bool uses2dTextures);
+            int pointLightIndex, const float* verticesData,
+            size_t arrayElementsCount, unsigned int attributesCount,
+            bool uses2dTextures);
 
     /**
      * @brief Creates drawable object from known model.
      * @param id Assigned object ID.
+     * @param pointLightIndex Assigned point light index.
      * @param modelType Type of model to create.
      * @return New drawable object.
      */
-    static DrawableObjectPtr createKnownModel(Byte id, KnownModels modelType);
+    static DrawableObjectPtr createKnownModel(
+            Byte id, int pointLightIndex, KnownModels modelType);
 
   private:
     static DrawableObjectFactory s_instance;

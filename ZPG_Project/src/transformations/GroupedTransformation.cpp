@@ -5,6 +5,7 @@
 
 #include "GroupedTransformation.h"
 #include "ConstantTransformation.h"
+#include "DynamicTransformation.h"
 #include "ITransformationChangeListenable.h"
 #include "Rotation.h"
 #include "Scale.h"
@@ -34,6 +35,14 @@ void GroupedTransformation::addConstant(
     std::shared_ptr<ConstantTransformation> constant =
             std::make_shared<ConstantTransformation>(matrix);
     this->m_transformations.push_back(constant);
+}
+
+DynamicPtr GroupedTransformation::addNewDynamic() {
+    std::shared_ptr<DynamicTransformation> newDynamic =
+            std::make_shared<DynamicTransformation>();
+    newDynamic->registerTransformationChangeListener(this->weak_from_this());
+    this->m_transformations.push_back(newDynamic);
+    return newDynamic;
 }
 
 RotationPtr GroupedTransformation::addNewRotation(
@@ -77,6 +86,18 @@ void GroupedTransformation::addReferenceToAnother(
     transformationPublisher->registerTransformationChangeListener(
             this->weak_from_this());
     this->m_transformations.push_back(transformation);
+}
+
+TranslationPtr GroupedTransformation::getTranslation() {
+    for (TransformationPtr transformation : this->m_transformations) {
+        if (TranslationPtr translation =
+                        std::dynamic_pointer_cast<Translation>(transformation);
+                transformation != nullptr) {
+            return translation;
+        }
+    }
+
+    return std::shared_ptr<Translation>{};
 }
 
 void GroupedTransformation::registerTransformationChangeListener(

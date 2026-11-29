@@ -147,6 +147,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\scenes\BezierTestScene.cpp" />
+    <ClCompile Include="src\scenes\CubicBezierAnimator.cpp" />
+    <ClCompile Include="src\transformations\DynamicTransformation.cpp" />
     <ClCompile Include="src\lighting\LightingManager.cpp" />
     <ClCompile Include="src\scenes\SceneRepository.cpp" />
     <ClCompile Include="src\transformations\ConstantTransformation.cpp" />
@@ -194,8 +197,12 @@
     <ClCompile Include="src\textures\Texture2D.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\scenes\BezierTestScene.h" />
+    <ClInclude Include="src\scenes\CubicBezierAnimator.h" />
+    <ClInclude Include="src\transformations\DynamicTransformation.h" />
     <ClInclude Include="include\lighting\LightingManager.h" />
     <ClInclude Include="include\drawables\Material.h" />
+    <ClInclude Include="include\transformations\IDynamicTransformation.h" />
     <ClInclude Include="src\scenes\SceneRepository.h" />
     <ClInclude Include="src\transformations\ConstantTransformation.h" />
     <ClInclude Include="include\application\ApplicationFactory.h" />

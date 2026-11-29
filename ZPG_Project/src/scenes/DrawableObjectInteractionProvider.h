@@ -127,4 +127,9 @@ class DrawableObjectInteractionProvider {
      * @brief Deletes selected drawable object from the scene.
      */
     void deleteSelectedObject();
+
+    /**
+     * @brief Moves selected drawable object to clicked coordinates.
+     */
+    void moveSelectedObject();
 };

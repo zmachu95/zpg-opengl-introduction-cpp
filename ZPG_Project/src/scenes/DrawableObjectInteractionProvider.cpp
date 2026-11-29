@@ -78,6 +78,12 @@ void DrawableObjectInteractionProvider::handleMouseClick(
                             this->m_clickedWorldCoords.z);
                     return;
             }
+        } else if (button == MouseButtonCodes::RIGHT_BUTTON) {
+            switch (mode) {
+                case KeyModifierFlags::SHIFT:
+                    this->moveSelectedObject();
+                    return;
+            }
         }
     }
 }
@@ -181,4 +187,18 @@ void DrawableObjectInteractionProvider::insertAnimatedObject() {
 void DrawableObjectInteractionProvider::deleteSelectedObject() {
     this->m_animatedObjects.erase(this->m_owningScene.getSelectedObject());
     this->m_owningScene.removeSelectedObjectFromScene();
+}
+
+void DrawableObjectInteractionProvider::moveSelectedObject() {
+    DrawableObject* objectToMove = this->m_owningScene.getSelectedObject();
+    if (!objectToMove) {
+        return;
+    }
+
+    if (TranslationPtr translation =
+                    objectToMove->getTransformation()->getTranslation();
+            translation) {
+        translation->translateTo(this->m_clickedWorldCoords.x,
+                this->m_clickedWorldCoords.y, this->m_clickedWorldCoords.z);
+    }
 }

@@ -2,6 +2,7 @@
 //
 // Coded by Zdenek Machu (MAC0690), November 2026
 
+#include "BezierTestScene.h"
 #include "ClassroomScene.h"
 #include "ForestScene.h"
 #include "LightingTestScene.h"
@@ -20,6 +21,8 @@ using namespace std::string_literals;
 ScenePtr SceneFactory::createScene(
         AvailableScenes scene, int windowWidth, int windowHeight) {
     switch (scene) {
+        case AvailableScenes::BEZIER:
+            return std::make_unique<BezierTestScene>(windowWidth, windowHeight);
         case AvailableScenes::CLASSROOM:
             return std::make_unique<ClassroomScene>(windowWidth, windowHeight);
         case AvailableScenes::FOREST:

@@ -92,18 +92,21 @@ def export_selected_to_vbo_raw(output_filepath):
                     #norm_y = (world_pos.y - center_y) * scale
                     #norm_z = (world_pos.z - center_z) * scale
                     norm_x = world_pos.x
-                    norm_y = world_pos.y
-                    norm_z = world_pos.z
+                    norm_y = world_pos.z
+                    norm_z = -world_pos.y
 
                     # Normála (převod rotační složky do světového prostoru)
                     world_norm = (world_matrix.to_3x3() @ loop.normal).normalized()
+                    gl_norm_x = world_norm.x
+                    gl_norm_y = world_norm.z
+                    gl_norm_z = -world_norm.y
 
                     # UV souřadnice (Blender má výchozí UV správně, pro 2D textury bez flipu, pro skybox viz minulé upozornění)
                     uv_u = uv_layer.data[idx].uv[0] if uv_layer else 0.0
                     uv_v = uv_layer.data[idx].uv[1] if uv_layer else 0.0
 
                     out.write(f"    {norm_x:8.5f}f, {norm_y:8.5f}f, {norm_z:8.5f}f,  "
-                              f"{world_norm.x:8.5f}f, {world_norm.y:8.5f}f, {world_norm.z:8.5f}f,  "
+                              f"{gl_norm_x:8.5f}f, {gl_norm_y:8.5f}f, {gl_norm_z:8.5f}f,  "
                               f"{uv_u:8.5f}f, {uv_v:8.5f}f,\n")
                     total_vertices += 1
 
@@ -119,5 +122,5 @@ def export_selected_to_vbo_raw(output_filepath):
 
 # --- NASTAVENÍ CESTY PRO EXPORT ---
 # Skript uloží textový soubor na vaši plochu (Desktop). Cestu si můžete změnit.
-output_path = os.path.expanduser(r"C:\Users\OEM\Desktop\EB408\whiteboard.h")
+output_path = os.path.expanduser(r"C:\Users\OEM\Desktop\Bezier\bezier_plain.h")
 export_selected_to_vbo_raw(output_path)

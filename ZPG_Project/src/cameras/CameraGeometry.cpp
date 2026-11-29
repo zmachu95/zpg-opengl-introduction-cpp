@@ -52,7 +52,9 @@ glm::vec3 CameraGeometry::getForwardMovementDirection(
     const glm::vec3 upVectorProjection =
             glm::dot(upVector, currentViewVector) * upVector;
 
-    return currentViewVector - upVectorProjection;
+    return currentViewVector
+           - (this->m_commonSettings->isAllowedToFly() ? 0.0f : 1.0f)
+                     * upVectorProjection;
 }
 
 glm::vec3 CameraGeometry::getRightMovementDirection(

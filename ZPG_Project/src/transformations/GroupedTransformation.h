@@ -50,6 +50,12 @@ class GroupedTransformation
     void addConstant(const glm::mat4& matrix) override;
 
     /**
+     * @brief Adds new dynamic transformation to the group.
+     * @return Shared pointer to the new dynamic transformation.
+     */
+    DynamicPtr addNewDynamic() override;
+
+    /**
      * @brief Adds new rotation matrix to the group.
      * @param axisX X component of axis unit vector.
      * @param axisY Y component of axis unit vector.
@@ -83,6 +89,13 @@ class GroupedTransformation
      */
     void addReferenceToAnother(
             const TransformationPtr& transformation) override;
+
+    /**
+     * @brief Tries to get first translation matrix in the group.
+     * @return If found, pointer to first translation matrix. Otherwise returns
+     * empty shared pointer.
+     */
+    TranslationPtr getTranslation() override;
 
     /**
      * @brief Registers listener for transformation change event.

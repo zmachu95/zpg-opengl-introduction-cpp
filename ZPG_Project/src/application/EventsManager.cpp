@@ -73,6 +73,7 @@ void EventsManager::onKeyPress(
             case KeyCodes::KEY_KP_6:
             case KeyCodes::KEY_KP_7:
             case KeyCodes::KEY_KP_8:
+            case KeyCodes::KEY_KP_9:
                 index = (size_t)key - (size_t)KeyCodes::KEY_KP_1;
                 application->setActiveSceneByIndex(index);
                 return;

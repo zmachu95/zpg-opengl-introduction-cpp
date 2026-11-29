@@ -1,4 +1,4 @@
-// ShrekFionaScene.h - Contains definition of ShrekFionaScene class.
+// ShrekFionaScene.cpp - Contains definition of ShrekFionaScene class.
 //
 // Coded by Zdenek Machu (MAC0690), October 2026
 

@@ -9,10 +9,16 @@
 #include <memory>
 #include <transformations/ITransformation.h>
 
+class IDynamicTransformation;
 class IGroupedTransformation;
 class IRotation;
 class IScale;
 class ITranslation;
+
+/**
+ * @brief Pointer for IDynamicTransformation object.
+ */
+using DynamicPtr = std::shared_ptr<IDynamicTransformation>;
 
 /**
  * @brief Pointer for IRotation object.
@@ -53,6 +59,12 @@ class IGroupedTransformation : public ITransformation {
     virtual void addConstant(const glm::mat4& matrix) = 0;
 
     /**
+     * @brief Adds new dynamic transformation to the group.
+     * @return Shared pointer to the new dynamic transformation.
+     */
+    virtual DynamicPtr addNewDynamic() = 0;
+
+    /**
      * @brief Adds new rotation matrix to the group.
      * @param axisX X component of axis unit vector.
      * @param axisY Y component of axis unit vector.
@@ -87,4 +99,11 @@ class IGroupedTransformation : public ITransformation {
      */
     virtual void addReferenceToAnother(
             const TransformationPtr& transformation) = 0;
+
+    /**
+     * @brief Tries to get first translation matrix in the group.
+     * @return If found, pointer to first translation matrix. Otherwise returns
+     * empty shared pointer.
+     */
+    virtual TranslationPtr getTranslation() = 0;
 };

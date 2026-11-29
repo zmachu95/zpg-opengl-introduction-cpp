@@ -49,7 +49,7 @@ constexpr float DEFAULT_MOUSE_SENSITIVITY = 4.0f;
 constexpr float DEFAULT_CAMERA_SPEED = 3.0f;
 
 CameraCommonSettings::CameraCommonSettings(
-        bool invertVerticalAxis, float mouseLookSensitivity,
+        bool allowFlying, bool invertVerticalAxis, float mouseLookSensitivity,
         float cameraMovementSpeed, float limitPitchAngle_deg,
         const glm::vec3& upVector, const glm::vec3& zeroRotationRefVector)
     : m_mouseMoveSensitivity{
@@ -57,7 +57,7 @@ CameraCommonSettings::CameraCommonSettings(
       m_cameraMovementSpeed{fmaxf(cameraMovementSpeed, MIN_MOVEMENT_SPEED)},
       m_invertVerticalAxis{invertVerticalAxis},
       m_limitPitchAngle{limitPitchAngle_deg}, m_upVector{0.0f},
-      m_zeroRotationRefVector{0.0f} {
+      m_zeroRotationRefVector{0.0f}, m_allowFlying{allowFlying} {
     if (upVector.length() < ZERO_LENGTH_TRESHOLD) {
         throw std::invalid_argument("Up vector cannot be zero-length vector!");
     } else if (zeroRotationRefVector.length() < ZERO_LENGTH_TRESHOLD) {
@@ -73,16 +73,21 @@ CameraCommonSettings::CameraCommonSettings(
 }
 
 CameraCommonSettings::CameraCommonSettings(
-        bool invertVerticalAxis, float mouseLookSensitivity,
+        bool allowFlying, bool invertVerticalAxis, float mouseLookSensitivity,
         float cameraMovementSpeed)
-    : CameraCommonSettings(invertVerticalAxis, mouseLookSensitivity,
-              cameraMovementSpeed, PITCH_ANGLE_DEFAULT_LIMIT, DEFAULT_UP_VECTOR,
+    : CameraCommonSettings(allowFlying, invertVerticalAxis,
+              mouseLookSensitivity, cameraMovementSpeed,
+              PITCH_ANGLE_DEFAULT_LIMIT, DEFAULT_UP_VECTOR,
               DEFAULT_ZERO_ROT_REF_VECTOR) {}
 
 CameraCommonSettings::CameraCommonSettings(
-        bool invertVerticalAxis)
-    : CameraCommonSettings(invertVerticalAxis, DEFAULT_MOUSE_SENSITIVITY,
-              DEFAULT_CAMERA_SPEED) {}
+        bool allowFlying, bool invertVerticalAxis)
+    : CameraCommonSettings(allowFlying, invertVerticalAxis,
+              DEFAULT_MOUSE_SENSITIVITY, DEFAULT_CAMERA_SPEED) {}
+
+CameraCommonSettings::CameraCommonSettings(
+        bool allowFlying)
+    : CameraCommonSettings(allowFlying, false) {}
 
 CameraCommonSettings::CameraCommonSettings() : CameraCommonSettings(false) {}
 
@@ -100,6 +105,10 @@ float CameraCommonSettings::getMouseLookSensitivity() const {
 
 float CameraCommonSettings::getCameraMovementSpeed() const {
     return this->m_cameraMovementSpeed;
+}
+
+bool CameraCommonSettings::isAllowedToFly() const {
+    return this->m_allowFlying;
 }
 
 void CameraCommonSettings::setMouseLookSensitivity(
@@ -123,4 +132,9 @@ float CameraCommonSettings::getLimitPitchAngle() const {
 void CameraCommonSettings::setInvertVerticalAxis(
         bool value) {
     this->m_invertVerticalAxis = value;
+}
+
+void CameraCommonSettings::setAllowFlying(
+        bool value) {
+    this->m_allowFlying = value;
 }

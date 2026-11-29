@@ -10,6 +10,7 @@
  * @brief Groups all available scenes.
  */
 enum class AvailableScenes {
+    BEZIER,
     CLASSROOM,
     FOREST,
     LIGHTING_TEST,

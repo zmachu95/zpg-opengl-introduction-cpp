@@ -13,6 +13,7 @@ class CameraCommonSettings {
   public:
     /**
      * @brief Full constructor of CameraCommonSettings.
+     * @param allowFlying Flag whether the camera is allowed to fly.
      * @param invertVerticalAxis Flag whether vertical axis should be inverted.
      * @param mouseLookSensitivity Factor for mouse look sensitivity.
      * @param cameraMovementSpeed Factor for camera movement speed.
@@ -23,26 +24,36 @@ class CameraCommonSettings {
      * @throw std::invalid_argument - Thrown when upVector or
      * zeroRotationRefVector are zero-length vectors.
      */
-    CameraCommonSettings(bool invertVerticalAxis, float mouseLookSensitivity,
-            float cameraMovementSpeed, float limitPitchAngle_deg,
-            const glm::vec3& upVector, const glm::vec3& zeroRotationRefVector);
+    CameraCommonSettings(bool allowFlying, bool invertVerticalAxis,
+            float mouseLookSensitivity, float cameraMovementSpeed,
+            float limitPitchAngle_deg, const glm::vec3& upVector,
+            const glm::vec3& zeroRotationRefVector);
 
     /**
      * @brief Constructor for CameraCommonSettings with some default settings
      * set.
+     * @param allowFlying Flag whether the camera is allowed to fly.
      * @param invertVerticalAxis Flag whether vertical axis should be inverted.
      * @param mouseLookSensitivity Factor for mouse look sensitivity.
      * @param cameraMovementSpeed Factor for camera movement speed.
      */
-    CameraCommonSettings(bool invertVerticalAxis, float mouseLookSensitivity,
-            float cameraMovementSpeed);
+    CameraCommonSettings(bool allowFlying, bool invertVerticalAxis,
+            float mouseLookSensitivity, float cameraMovementSpeed);
 
     /**
      * @brief Constructor for CameraCommonSettings with most default settings
      * set.
+     * @param allowFlying Flag whether the camera is allowed to fly.
      * @param invertVerticalAxis Flag whether vertical axis should be inverted.
      */
-    CameraCommonSettings(bool invertVerticalAxis);
+    CameraCommonSettings(bool allowFlying, bool invertVerticalAxis);
+
+    /**
+     * @brief Constructor for CameraCommonSettings with most default settings
+     * set.
+     * @param allowFlying Flag whether the camera is allowed to fly.
+     */
+    CameraCommonSettings(bool allowFlying);
 
     /**
      * @brief Constructor for CameraCommonSettings with all default settings
@@ -92,6 +103,12 @@ class CameraCommonSettings {
      */
     float getLimitPitchAngle() const;
 
+    /**
+     * @brief Gets whether the camera is allowed to fly.
+     * @return true if allowed to fly, otherwise returns false.
+     */
+    bool isAllowedToFly() const;
+
     /*
      *
      */
@@ -116,6 +133,12 @@ class CameraCommonSettings {
      */
     void setInvertVerticalAxis(bool value);
 
+    /**
+     * @brief Sets whether the camera is allowed to fly.
+     * @param value Supply true to allow camera to fly, otherwise supply false.
+     */
+    void setAllowFlying(bool value);
+
   private:
     glm::vec3 m_upVector;
     glm::vec3 m_zeroRotationRefVector;
@@ -123,4 +146,5 @@ class CameraCommonSettings {
     float m_cameraMovementSpeed;
     bool m_invertVerticalAxis;
     float m_limitPitchAngle;
+    bool m_allowFlying;
 };

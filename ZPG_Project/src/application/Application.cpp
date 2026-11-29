@@ -46,6 +46,8 @@ void Application::initialize() {
     initializeGlad();
 
     srand(time(nullptr));
+    this->m_scenes.push_back(SceneFactory::createScene(AvailableScenes::BEZIER,
+            this->m_windowWidth, this->m_windowHeight));
     this->m_scenes.push_back(
             SceneFactory::createScene(AvailableScenes::CLASSROOM,
                     this->m_windowWidth, this->m_windowHeight));

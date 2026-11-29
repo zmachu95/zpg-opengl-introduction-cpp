@@ -62,7 +62,10 @@ enum class KnownModels {
     EB408_DOOR_FRAME,
     EB408_MONITOR,
     EB408_TABLE,
-    EB408_WHITEBOARD
+    EB408_WHITEBOARD,
+
+    BEZIER_PLAIN,
+    BEZIER_CAR
 };
 
 /**

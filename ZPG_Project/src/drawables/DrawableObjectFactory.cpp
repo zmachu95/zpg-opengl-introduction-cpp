@@ -10,6 +10,8 @@
 #include <stdexcept>
 #include <string>
 
+#include <resources/models/bezier/bezier_plain.h>
+#include <resources/models/bezier/car.h>
 #include <resources/models/bushes.h>
 #include <resources/models/clock.h>
 #include <resources/models/earth.h>
@@ -162,6 +164,14 @@ DrawableObjectPtr DrawableObjectFactory::createKnownModel(
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
                     id, pointLightIndex, whiteboard,
                     sizeof(whiteboard) / sizeof(whiteboard[0]), 2, true);
+        case KnownModels::BEZIER_PLAIN:
+            return DrawableObjectFactory::createDrawableObjectFromVerticesData(
+                    id, pointLightIndex, bezier_plain,
+                    sizeof(bezier_plain) / sizeof(bezier_plain[0]), 2, true);
+        case KnownModels::BEZIER_CAR:
+            return DrawableObjectFactory::createDrawableObjectFromVerticesData(
+                    id, pointLightIndex, car, sizeof(car) / sizeof(car[0]), 2,
+                    true);
         default:
             throw std::invalid_argument("Option "s
                                         + std::to_string((int)modelType)

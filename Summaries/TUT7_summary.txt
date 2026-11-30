@@ -1,0 +1,19 @@
+1) Splněno.
+   a) Třída CubicBezierAnimator vypočte pro aktuální hodnotu parametru t dynamickou transformační matici.
+   b) Kontrolní body jsou vykresleny kuličkami, kde červená barva je použita pro krajní body kubiky,
+      zatímco žlutá barva je použita pro prostřední body. Pozici lze měnit pomocí pickingu a unprojectu;
+      CubicBezierAnimator pracuje pouze s aktuální výslednou transformací každé kuličky.
+
+2) Splněno.
+   a) Třída CubicBezierAnimator umí pracovat s vícero kubikami, kde každý segment kubiky je reprezentován
+      4 body (glm::vec3).
+
+3) Splněno.
+   a) Derivace dle parametru t určuje okamžitý směr vektoru x lokálního souřadného systému pohybujícího se
+      objektu. Spojitost C0 pouze zajišťuje spojitost křivky, ale ne hladkost, tudíž při přechodu mezi
+      segmenty může dojít k ostré změně směru. Spojitost G1 zaručuje spojitost a hladkost přechodu, ale není
+      zaručena konstantní rychlost objektu v místě přechodu mezi segmenty. Spojitost C1 zajišťuje i konstantní
+      rychlost v místě přechodu. 
+4) Splněno.
+   a) Instancing byl aplikován na stromy ve scéně s autem. Kvůli omezenému výkonu grafické karty bylo zobrazeno
+      pouze 600 stromů.

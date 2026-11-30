@@ -101,7 +101,7 @@ glm::vec3 CameraGeometry::convertMovementDirectionToVector(
 
 float CameraGeometry::convertViewDirectionToYawAngle(
         const glm::vec3& viewDirection) const {
-    if (viewDirection.length() < ZERO_LENGTH_TRESHOLD) {
+    if (glm::length(viewDirection) < ZERO_LENGTH_TRESHOLD) {
         return 0.0f;
     } else {
         const glm::vec3& xAxisVector =
@@ -125,13 +125,13 @@ float CameraGeometry::convertViewDirectionToYawAngle(
 
 float CameraGeometry::convertViewDirectionToPitchAngle(
         const glm::vec3& viewDirection) const {
-    if (viewDirection.length() < ZERO_LENGTH_TRESHOLD) {
+    if (glm::length(viewDirection) < ZERO_LENGTH_TRESHOLD) {
         return 0;
     } else {
         const glm::vec3& yAxisVector =
                 this->m_commonSettings->getUpUnitVector();
         float y = glm::dot(viewDirection, yAxisVector);
-        float x = (viewDirection - y * yAxisVector).length();
+        float x = glm::length(viewDirection - y * yAxisVector);
 
         return glm::degrees(std::atan2f(y, x));
     }

@@ -282,7 +282,7 @@ void AbstractSceneTemplate::setSelectedObject(
     this->m_selectedObject = object;
     this->m_selectionClickCoordinates = selectionClickCoordinates;
     if (!this->m_selectedObject) {
-        this->m_selectedObjectClone.release();
+        this->m_selectedObjectClone.reset(nullptr);
     }
 }
 
@@ -304,7 +304,7 @@ void AbstractSceneTemplate::removeSelectedObjectFromScene() {
                 (int)this->m_selectedObject->getId());
 
         this->m_selectedObject = nullptr;
-        this->m_selectedObjectClone.release();
+        this->m_selectedObjectClone.reset(nullptr);
     }
 }
 

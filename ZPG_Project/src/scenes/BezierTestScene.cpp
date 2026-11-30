@@ -98,7 +98,7 @@ CameraPtr BezierTestScene::createCamera(
     return std::make_unique<PerspectiveCamera>(
             std::make_shared<CameraCommonSettings>(true, false, 4.0f, 10.0f),
             (float)windowWidth / windowHeight, glm::vec3{0.0f, 30.f, 100.0f},
-            glm::vec3{0.0f, -1.0f, 0.0f}, 60.f, 0.1f, 500.0f);
+            glm::vec3{0.0f, -0.5f, -0.5f}, 60.f, 0.1f, 500.0f);
 }
 
 bool BezierTestScene::isFirstOrLastControlPoint(

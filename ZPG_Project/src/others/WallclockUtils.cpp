@@ -67,7 +67,7 @@ static int convertTimeTtoMinutes(
  */
 static int convertTimeTtoHours(
         time_t value) {
-    return (value / 3600) % 60 + 1; // +1 due to UTC timezone
+    return (value / 3600) % 24 + 1; // +1 due to UTC timezone
 }
 
 /**

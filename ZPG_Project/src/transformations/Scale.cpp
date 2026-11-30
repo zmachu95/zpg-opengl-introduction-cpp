@@ -8,7 +8,8 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
 
-Scale::Scale() : m_x{0}, m_y{0}, m_z{0}, m_matrix{1.0f}, m_publisher{} {}
+Scale::Scale()
+    : m_x{1.0f}, m_y{1.0f}, m_z{1.0f}, m_matrix{1.0f}, m_publisher{} {}
 
 const glm::mat4& Scale::getMatrix() { return this->m_matrix; }
 

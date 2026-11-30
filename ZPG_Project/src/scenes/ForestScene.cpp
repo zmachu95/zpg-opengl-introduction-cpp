@@ -145,7 +145,8 @@ void ForestScene::createRandomBushes(
 
 void ForestScene::drawTorchbugs(
         float deltaT) {
-    for (auto it = m_torchbugs.begin(); it != m_torchbugs.end(); it++) {
+    auto it = m_torchbugs.begin();
+    while (it != m_torchbugs.end()) {
         TranslationPtr localTranslation = it->localTranslation.lock();
         if (!localTranslation) {
             it = m_torchbugs.erase(it);
@@ -153,6 +154,8 @@ void ForestScene::drawTorchbugs(
             localTranslation->translateTo(
                     0.0f, sinf(glm::radians(it->phaseAngle_deg)), 0.0f);
             it->phaseAngle_deg += 10 * deltaT;
+
+            it++;
         }
     }
 }

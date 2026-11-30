@@ -188,12 +188,16 @@ bool Application::isPaused() const { return this->m_pause; }
 
 void Application::queryClickedPixel(
         Color& color, float& depthComponent, unsigned int& stencilIndex) {
+    if (this->m_windowHeight == 0 || this->m_windowWidth == 0) {
+        return;
+    }
+
     // calculate pixel coordinates relative to bottom left corner
     int pixelX = (int)((long long)this->m_mouseX % this->m_windowWidth);
     int pixelY = this->m_windowHeight
                  - (int)((long long)this->m_mouseY % this->m_windowHeight) - 1;
 
-    glReadPixels(pixelX, pixelY, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color._Elems);
+    glReadPixels(pixelX, pixelY, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color.data());
     glReadPixels(pixelX, pixelY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT,
             &depthComponent);
     glReadPixels(pixelX, pixelY, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT,

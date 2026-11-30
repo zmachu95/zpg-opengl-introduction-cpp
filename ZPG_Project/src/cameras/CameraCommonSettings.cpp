@@ -58,9 +58,9 @@ CameraCommonSettings::CameraCommonSettings(
       m_invertVerticalAxis{invertVerticalAxis},
       m_limitPitchAngle{limitPitchAngle_deg}, m_upVector{0.0f},
       m_zeroRotationRefVector{0.0f}, m_allowFlying{allowFlying} {
-    if (upVector.length() < ZERO_LENGTH_TRESHOLD) {
+    if (glm::length(upVector) < ZERO_LENGTH_TRESHOLD) {
         throw std::invalid_argument("Up vector cannot be zero-length vector!");
-    } else if (zeroRotationRefVector.length() < ZERO_LENGTH_TRESHOLD) {
+    } else if (glm::length(zeroRotationRefVector) < ZERO_LENGTH_TRESHOLD) {
         throw std::invalid_argument(
                 "Zero-rotation reference vector cannot be zero-length vector!");
     }

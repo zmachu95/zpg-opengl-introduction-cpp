@@ -138,6 +138,25 @@ DrawableObject& SceneRepository::addDrawableObjectFromVerticesData(
     return objRef;
 }
 
+DrawableObject& SceneRepository::addInstancedDrawableObjectFromVerticesData(
+        bool generateId, const float* verticesData, size_t arrayElementsCount,
+        unsigned int attributesCount, bool uses2dTextures,
+        const float* positions, size_t positionElementsCount,
+        ShaderProgram& shaderProgram) {
+    Byte id = generateId ? this->generateId() : (Byte)0;
+
+    DrawableObjectPtr newObj = DrawableObjectFactory::
+            createInstancedDrawableObjectFromVerticesData(id, verticesData,
+                    arrayElementsCount, attributesCount, uses2dTextures,
+                    positions, positionElementsCount);
+    DrawableObject& objRef = *newObj.get();
+    this->m_drawableObjectsAndShadersLookup.insert(
+            std::pair<Byte, ObjectAndShader>{objRef.getId(),
+                    ObjectAndShader{std::move(newObj), shaderProgram}});
+
+    return objRef;
+}
+
 DrawableObject& SceneRepository::addDrawableObjectFromKnownModel(
         bool generateId, bool generatePointLightIndex, KnownModels modelType,
         ShaderProgram& shaderProgram) {
@@ -148,6 +167,21 @@ DrawableObject& SceneRepository::addDrawableObjectFromKnownModel(
 
     DrawableObjectPtr newObj = DrawableObjectFactory::createKnownModel(
             id, pointLightIndex, modelType);
+    DrawableObject& objRef = *newObj.get();
+    this->m_drawableObjectsAndShadersLookup.insert(
+            std::pair<Byte, ObjectAndShader>{objRef.getId(),
+                    ObjectAndShader{std::move(newObj), shaderProgram}});
+
+    return objRef;
+}
+
+DrawableObject& SceneRepository::addInstancedDrawableObjectFromKnownModel(
+        bool generateId, KnownModels modelType, const float* positions,
+        size_t positionElementsCount, ShaderProgram& shaderProgram) {
+    Byte id = generateId ? this->generateId() : (Byte)0;
+
+    DrawableObjectPtr newObj = DrawableObjectFactory::createInstancedKnownModel(
+            id, modelType, positions, positionElementsCount);
     DrawableObject& objRef = *newObj.get();
     this->m_drawableObjectsAndShadersLookup.insert(
             std::pair<Byte, ObjectAndShader>{objRef.getId(),

@@ -10,6 +10,7 @@
 #include <drawables/DrawableObjectFactory.h>
 #include <memory>
 #include <resources/models/bezier/track_curve.h>
+#include <resources/models/tree.h>
 #include <shaders/ShaderProgram.h>
 #include <src/scenes/AbstractSceneTemplate.h>
 #include <textures/ITexture.h>
@@ -74,6 +75,17 @@ BezierTestScene::BezierTestScene(
 
     this->m_animator.setControlPoints(controlPointTransformations);
     this->m_animator.setAnimatedObjects({carTransformation});
+
+    ShaderProgram& instancedModelsShaderProgram =
+            this->addShaderProgramFromShaderFiles(
+                    "bezier_test_scene\\instanced_trees.vert",
+                    "_templates\\lighting.frag", false);
+
+    std::vector<float> treePositions = generateTreePositions();
+    DrawableObject& instancedTree =
+            this->addInstancedDrawableObjectFromKnownModel(true,
+                    KnownModels::TREE, treePositions.data(),
+                    treePositions.size(), instancedModelsShaderProgram);
 }
 
 void BezierTestScene::updateSceneContents(
@@ -96,4 +108,42 @@ bool BezierTestScene::isFirstOrLastControlPoint(
     int indexMod = index % requiredControlPointsCount;
 
     return indexMod == 0 || indexMod == (requiredControlPointsCount - 1);
+}
+
+std::vector<float> BezierTestScene::generateTreePositions() {
+    std::vector<float> positions{};
+
+    for (int x = -150; x < -70; x += 10) {
+        for (int z = -150; z < 150; z += 10) {
+            positions.push_back((float)x);
+            positions.push_back(0.0f);
+            positions.push_back((float)z);
+        }
+    }
+
+    for (int x = 100; x < 150; x += 10) {
+        for (int z = -150; z < 150; z += 10) {
+            positions.push_back((float)x);
+            positions.push_back(0.0f);
+            positions.push_back((float)z);
+        }
+    }
+
+    for (int x = -70; x < 100; x += 10) {
+        for (int z = -150; z < -90; z += 10) {
+            positions.push_back((float)x);
+            positions.push_back(0.0f);
+            positions.push_back((float)z);
+        }
+    }
+
+    for (int x = -70; x < 100; x += 10) {
+        for (int z = 90; z < 150; z += 10) {
+            positions.push_back((float)x);
+            positions.push_back(0.0f);
+            positions.push_back((float)z);
+        }
+    }
+
+    return positions;
 }

@@ -8,6 +8,7 @@
 #include <memory>
 #include <unordered_map>
 
+class InstancedModel;
 class Model;
 class DrawableObject;
 
@@ -15,6 +16,11 @@ class DrawableObject;
  * @brief Alias for byte.
  */
 using Byte = unsigned char;
+
+/**
+ * @brief Pointer to InstancedModel object.
+ */
+using InstancedModelPtr = std::shared_ptr<InstancedModel>;
 
 /**
  * @brief Pointer to Model object.
@@ -93,6 +99,27 @@ class DrawableObjectFactory {
             bool uses2dTextures);
 
     /**
+     * @brief Creates instanced drawable object from supplied vertices data.
+     * @param id Assigned object ID.
+     * @param verticesData Array of vertices data.
+     * @param arrayElementsCount Total number of elements in the vertices data
+     * array.
+     * @param attributesCount Number of attributes in supplied vertices data.
+     * @param uses2dTextures Supply true if model uses 2D textures, otherwise
+     * false.
+     * @param positions Array of instance positions data.
+     * @param positionElementsCount Total number of elements in the instance
+     * positions data array.
+     * @return New instanced drawable object.
+     * @throw std::invalid_argument - Thrown if number of arguments does not
+     * correspond with total array elements count.
+     */
+    static DrawableObjectPtr createInstancedDrawableObjectFromVerticesData(
+            Byte id, const float* verticesData, size_t arrayElementsCount,
+            unsigned int attributesCount, bool uses2dTextures,
+            const float* positions, size_t positionElementsCount);
+
+    /**
      * @brief Creates drawable object from known model.
      * @param id Assigned object ID.
      * @param pointLightIndex Assigned point light index.
@@ -101,6 +128,19 @@ class DrawableObjectFactory {
      */
     static DrawableObjectPtr createKnownModel(
             Byte id, int pointLightIndex, KnownModels modelType);
+
+    /**
+     * @brief Creates instanced drawable object from known model.
+     * @param id Assigned object ID.
+     * @param modelType Type of model to create.
+     * @param positions Array of instance positions data.
+     * @param positionElementsCount Total number of elements in the instance
+     * positions data array.
+     * @return New instanced drawable object.
+     */
+    static DrawableObjectPtr createInstancedKnownModel(Byte id,
+            KnownModels modelType, const float* positions,
+            size_t positionElementsCount);
 
   private:
     static DrawableObjectFactory s_instance;

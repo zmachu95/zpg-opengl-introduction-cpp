@@ -6,7 +6,6 @@
 #include "AbstractSceneTemplate.h"
 #include "DrawableObjectInteractionProvider.h"
 #include "SceneRepository.h"
-#include <algorithm>
 #include <cameras/CameraCommonSettings.h>
 #include <cameras/CameraUserInputController.h>
 #include <cameras/PerspectiveCamera.h>
@@ -25,9 +24,8 @@
 #include <textures/TextureFactory.h>
 #include <transformations/IGroupedTransformation.h>
 #include <transformations/IScale.h>
-#include <type_traits>
+#include <transformations/ITranslation.h>
 #include <utility>
-#include <vector>
 
 constexpr float HIGHLIGHTED_OBJECT_SCALE = 1.05f;
 
@@ -36,7 +34,8 @@ AbstractSceneTemplate::AbstractSceneTemplate(
     : m_camera{std::move(camera)}, m_highlightedObjectsProgram{nullptr},
       m_interactionProvider{*this}, m_initializedLights{false}, m_repository{},
       m_selectedObject{nullptr}, m_selectedObjectClone{},
-      m_skybox{std::move(skybox)}, m_skyboxShaderProgram{nullptr} {
+      m_selectionClickCoordinates{glm::vec3{0.0f}}, m_skybox{std::move(skybox)},
+      m_skyboxShaderProgram{nullptr} {
     if (this->m_skybox.get()) {
         this->m_skyboxShaderProgram = &this->addShaderProgramFromShaderFiles(
                 "_templates\\skybox.vert", "_templates\\skybox.frag", true);
@@ -109,9 +108,22 @@ void AbstractSceneTemplate::highlightSelectedObject(
             this->m_selectedObjectClone = std::make_unique<DrawableObject>(
                     this->m_selectedObject->cloneWithoutTransformations(
                             this->m_selectedObject->getId(), -1));
-            this->m_selectedObjectClone->getTransformation()
-                    ->addReferenceToAnother(
-                            this->m_selectedObject->getTransformation());
+            if (this->m_selectedObject->isInstanced()) {
+                glm::vec3 coordinates =
+                        this->m_selectedObject->findClosestPosition(
+                                this->m_selectionClickCoordinates);
+
+                TranslationPtr translation =
+                        this->m_selectedObjectClone->getTransformation()
+                                ->addNewTranslation();
+                translation->translateTo(
+                        coordinates.x, coordinates.y, coordinates.z);
+            } else {
+                this->m_selectedObjectClone->getTransformation()
+                        ->addReferenceToAnother(
+                                this->m_selectedObject->getTransformation());
+            }
+
             ScalePtr scale = this->m_selectedObjectClone->getTransformation()
                                      ->addNewScale();
             scale->setScaleTo(HIGHLIGHTED_OBJECT_SCALE,
@@ -190,11 +202,30 @@ DrawableObject& AbstractSceneTemplate::addDrawableObjectFromVerticesData(
             attributesCount, uses2dTextures, shaderProgram);
 }
 
+DrawableObject&
+AbstractSceneTemplate::addInstancedDrawableObjectFromVerticesData(
+        bool generateId, const float* verticesData, size_t arrayElementsCount,
+        unsigned int attributesCount, bool uses2dTextures,
+        const float* positions, size_t positionElementsCount,
+        ShaderProgram& shaderProgram) {
+    return this->m_repository.addInstancedDrawableObjectFromVerticesData(
+            generateId, verticesData, arrayElementsCount, attributesCount,
+            uses2dTextures, positions, positionElementsCount, shaderProgram);
+}
+
 DrawableObject& AbstractSceneTemplate::addDrawableObjectFromKnownModel(
         bool generateId, bool generatePointLightIndex, KnownModels modelType,
         ShaderProgram& shaderProgram) {
     return this->m_repository.addDrawableObjectFromKnownModel(
             generateId, generatePointLightIndex, modelType, shaderProgram);
+}
+
+DrawableObject& AbstractSceneTemplate::addInstancedDrawableObjectFromKnownModel(
+        bool generateId, KnownModels modelType, const float* positions,
+        size_t positionElementsCount, ShaderProgram& shaderProgram) {
+    return this->m_repository.addInstancedDrawableObjectFromKnownModel(
+            generateId, modelType, positions, positionElementsCount,
+            shaderProgram);
 }
 
 CameraPtr AbstractSceneTemplate::createDefaultCamera(
@@ -242,13 +273,17 @@ DrawableObject* AbstractSceneTemplate::getSelectedObject() const {
 }
 
 void AbstractSceneTemplate::setSelectedObject(
-        DrawableObject* object) {
+        DrawableObject* object, glm::vec3 selectionClickCoordinates) {
     if (object) {
         printf("Selected model with ID %d.\n", (int)object->getId());
     } else if (this->m_selectedObject && !object) {
         printf("Selection cleared.\n");
     }
     this->m_selectedObject = object;
+    this->m_selectionClickCoordinates = selectionClickCoordinates;
+    if (!this->m_selectedObject) {
+        this->m_selectedObjectClone.release();
+    }
 }
 
 DrawableObject* AbstractSceneTemplate::insertSelectedObjectIntoScene() {
@@ -269,7 +304,7 @@ void AbstractSceneTemplate::removeSelectedObjectFromScene() {
                 (int)this->m_selectedObject->getId());
 
         this->m_selectedObject = nullptr;
-        this->m_selectedObjectClone = std::unique_ptr<DrawableObject>{};
+        this->m_selectedObjectClone.release();
     }
 }
 

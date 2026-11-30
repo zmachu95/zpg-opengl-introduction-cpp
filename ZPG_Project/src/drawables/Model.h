@@ -17,7 +17,7 @@ using GLsizei = int;
 using TexturePtr = std::shared_ptr<ITexture>;
 
 /**
- * @brief Represents single OpenGL with its VBO and VAO objects.
+ * @brief Represents single OpenGL model with its VBO and VAO objects.
  */
 class Model {
   public:
@@ -59,9 +59,9 @@ class Model {
     /**
      * @brief Factory method for creating new model from supplied vertices data
      * array.
-     * @param verticesPositionsAndColors Array containing vertice positions and
-     * colors.
-     * @param elementsCount The total number of floats in the array.
+     * @param verticesData Array containing vertices data.
+     * @param arrayElementsCount The total number of floats in the array.
+     * @param attributesCount Number of attributes in the data.
      * @param uses2dTextures Supply true if model uses 2D textures, otherwise
      * false.
      * @return New Model object.
@@ -124,14 +124,6 @@ class Model {
     Model(GLuint vao, GLuint vbo, GLsizei verticeCount);
 
     /**
-     * @brief Adds given number of attributes to currently active VAO object.
-     * @param attributesCount Number of attributes to add.
-     * @param uses2dTextures Flag whether model uses 2D textures.
-     */
-    static void addVertexAttributes(
-            GLuint attributesCount, bool uses2dTextures);
-
-    /**
      * @brief Deletes the encapsulated VAO object from OpenGL.
      */
     void deleteVao();
@@ -140,4 +132,9 @@ class Model {
      * @brief Deletes the encapsulated VBO object from OpenGL.
      */
     void deleteVbo();
+
+    /**
+     * @brief Performs a draw call.
+     */
+    void makeDrawCall() const;
 };

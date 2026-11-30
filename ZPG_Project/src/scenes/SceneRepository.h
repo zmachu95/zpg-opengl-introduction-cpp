@@ -162,6 +162,27 @@ class SceneRepository {
             bool uses2dTextures, ShaderProgram& shaderProgram);
 
     /**
+     * @brief Adds new instanced drawable object into the scene.
+     * @param generateId Flag whether the new object should receive unique ID.
+     * @param verticesData Array of vertices data.
+     * @param arrayElementsCount Total number of elements in the vertices data
+     * array.
+     * @param attributesCount Number of attributes in supplied vertices data.
+     * @param uses2dTextures Supply true if model uses 2D textures, otherwise
+     * false.
+     * @param positions Array of instance positions data.
+     * @param positionElementsCount Total number of elements in the instance
+     * positions data array.
+     * @param shaderProgram Shader program to use with the drawable object.
+     * @return Reference to just created instanced drawable object.
+     */
+    DrawableObject& addInstancedDrawableObjectFromVerticesData(bool generateId,
+            const float* verticesData, size_t arrayElementsCount,
+            unsigned int attributesCount, bool uses2dTextures,
+            const float* positions, size_t positionElementsCount,
+            ShaderProgram& shaderProgram);
+
+    /**
      * @brief Adds new drawable object into the scene from known model.
      * @param generateId Flag whether the new object should receive unique ID.
      * @param generatePointLightIndex Flag whether the new object should receive
@@ -173,6 +194,20 @@ class SceneRepository {
     DrawableObject& addDrawableObjectFromKnownModel(bool generateId,
             bool generatePointLightIndex, KnownModels modelType,
             ShaderProgram& shaderProgram);
+
+    /**
+     * @brief Adds new drawable object into the scene from known model.
+     * @param generateId Flag whether the new object should receive unique ID.
+     * @param modelType Type of model to create.
+     * @param positions Array of instance positions data.
+     * @param positionElementsCount Total number of elements in the instance
+     * positions data array.
+     * @param shaderProgram Shader program to use with the drawable object.
+     * @return Reference to just created drawable object.
+     */
+    DrawableObject& addInstancedDrawableObjectFromKnownModel(bool generateId,
+            KnownModels modelType, const float* positions,
+            size_t positionElementsCount, ShaderProgram& shaderProgram);
 
     /**
      * @brief Adds new shader program into the scene and registers it to

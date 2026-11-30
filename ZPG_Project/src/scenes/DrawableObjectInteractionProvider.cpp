@@ -109,8 +109,9 @@ void DrawableObjectInteractionProvider::handleKeyPresses(
 void DrawableObjectInteractionProvider::selectModel(
         Byte objectId) {
     this->m_owningScene.setSelectedObject(
-            objectId > 0 ? this->m_owningScene.findObjectById(objectId)
-                         : nullptr);
+            (objectId > 0 ? this->m_owningScene.findObjectById(objectId)
+                          : nullptr),
+            this->m_clickedWorldCoords);
 }
 
 void DrawableObjectInteractionProvider::setClickedWorldCoordinates(

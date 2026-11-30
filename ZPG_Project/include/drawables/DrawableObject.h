@@ -5,11 +5,12 @@
 #pragma once
 
 #include <drawables/Material.h>
+#include <glm/fwd.hpp>
 #include <memory>
 #include <transformations/IGroupedTransformation.h>
-#include <type_traits>
 #include <vector>
 
+class InstancedModel;
 class ITexture;
 class Model;
 class ShaderProgram;
@@ -25,6 +26,11 @@ using Byte = unsigned char;
 using ModelPtr = std::shared_ptr<Model>;
 
 /**
+ * @brief Pointer to InstancedModel object.
+ */
+using InstancedModelPtr = std::shared_ptr<InstancedModel>;
+
+/**
  * @brief Pointer to ITexture object.
  */
 using TexturePtr = std::shared_ptr<ITexture>;
@@ -36,12 +42,19 @@ using TexturePtr = std::shared_ptr<ITexture>;
 class DrawableObject {
   public:
     /**
-     * @brief DrawableObject standard constructor.
+     * @brief DrawableObject standard constructor with classic Model.
      * @param model The model to bind.
      * @param id ID to assign.
      * @param pointLightIndex Point light index to assign.
      */
     DrawableObject(const ModelPtr& model, Byte id, int pointLightIndex);
+
+    /**
+     * @brief DrawableObject standard constructor with InstancedModel.
+     * @param instancedModel The instanced model to bind.
+     * @param id ID to assign.
+     */
+    DrawableObject(const InstancedModelPtr& instancedModel, Byte id);
 
     /**
      * @brief DrawableObject copy constructor. This constructor is deleted to
@@ -94,6 +107,14 @@ class DrawableObject {
     static int pointLightIndexNone();
 
     /**
+     * @brief In case of instanced model, finds the closest instance position to
+     * given guess coordinates.
+     * @param guess Guessed coordinates of the instance.
+     * @return Instance coordinates with closest position.
+     */
+    glm::vec3 findClosestPosition(glm::vec3 guess) const;
+
+    /**
      * @brief Gets this object's ID.
      * @return This object's ID.
      */
@@ -116,6 +137,12 @@ class DrawableObject {
      * @return Reference to GroupedTransformation object.
      */
     GroupedTransformationPtr getTransformation();
+
+    /**
+     * @brief Checks whether the encapsulated model is instanced.
+     * @return true if the model is instanced, otherwise returns false.
+     */
+    bool isInstanced() const;
 
     /**
      * @brief Checks whether the object is a point light.
@@ -162,6 +189,7 @@ class DrawableObject {
     int m_pointLightIdx;
     Material m_material;
     ModelPtr m_model;
+    InstancedModelPtr m_instancedModel;
     GroupedTransformationPtr m_transformation;
     std::vector<TexturePtr> m_textures;
 };

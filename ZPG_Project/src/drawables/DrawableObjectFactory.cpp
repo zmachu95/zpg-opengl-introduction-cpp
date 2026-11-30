@@ -3,6 +3,7 @@
 //
 // Coded by Zdenek Machu (MAC0690), October 2026
 
+#include "InstancedModel.h"
 #include "Model.h"
 #include <drawables/DrawableObject.h>
 #include <drawables/DrawableObjectFactory.h>
@@ -56,6 +57,19 @@ DrawableObjectPtr DrawableObjectFactory::createDrawableObjectFromVerticesData(
 
     s_instance.m_modelsCache[verticesData] = model;
     return std::make_unique<DrawableObject>(model, id, pointLightIndex);
+}
+
+DrawableObjectPtr
+DrawableObjectFactory::createInstancedDrawableObjectFromVerticesData(
+        Byte id, const float* verticesData, size_t arrayElementsCount,
+        unsigned int attributesCount, bool uses2dTextures,
+        const float* positions, size_t positionElementsCount) {
+    InstancedModelPtr instancedModel =
+            std::make_shared<InstancedModel>(InstancedModel::fromVerticesData(
+                    verticesData, arrayElementsCount, attributesCount,
+                    uses2dTextures, positions, positionElementsCount));
+
+    return std::make_unique<DrawableObject>(instancedModel, id);
 }
 
 DrawableObjectPtr DrawableObjectFactory::createKnownModel(
@@ -172,6 +186,160 @@ DrawableObjectPtr DrawableObjectFactory::createKnownModel(
             return DrawableObjectFactory::createDrawableObjectFromVerticesData(
                     id, pointLightIndex, car, sizeof(car) / sizeof(car[0]), 2,
                     true);
+        default:
+            throw std::invalid_argument("Option "s
+                                        + std::to_string((int)modelType)
+                                        + " is not implemented!");
+    }
+}
+
+DrawableObjectPtr DrawableObjectFactory::createInstancedKnownModel(
+        Byte id, KnownModels modelType, const float* positions,
+        size_t positionElementsCount) {
+    switch (modelType) {
+        case KnownModels::NONE:
+            return std::make_unique<DrawableObject>(
+                    std::shared_ptr<InstancedModel>{}, id);
+        case KnownModels::BUSH:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, bushes,
+                            sizeof(bushes) / sizeof(bushes[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::CLOCK:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id,
+                            clockModel,
+                            sizeof(clockModel) / sizeof(clockModel[0]), 3,
+                            false, positions, positionElementsCount);
+        case KnownModels::EARTH:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, earth,
+                            sizeof(earth) / sizeof(earth[0]), 3, false,
+                            positions, positionElementsCount);
+        case KnownModels::FIONA:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, fiona,
+                            sizeof(fiona) / sizeof(fiona[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::GIFT:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, gift,
+                            sizeof(gift) / sizeof(gift[0]), 2, false, positions,
+                            positionElementsCount);
+        case KnownModels::LOGIN:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, mac0690,
+                            sizeof(mac0690) / sizeof(mac0690[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::MOON:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, moon,
+                            sizeof(moon) / sizeof(moon[0]), 3, false, positions,
+                            positionElementsCount);
+        case KnownModels::PLAIN:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, plain,
+                            sizeof(plain) / sizeof(plain[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::SATELLITE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, satellite,
+                            sizeof(satellite) / sizeof(satellite[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::SHREK:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, shrek,
+                            sizeof(shrek) / sizeof(shrek[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::SPHERE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, sphere,
+                            sizeof(sphere) / sizeof(sphere[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::SUN:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, sun,
+                            sizeof(sun) / sizeof(sun[0]), 3, false, positions,
+                            positionElementsCount);
+        case KnownModels::SUZI_FLAT:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, suziFlat,
+                            sizeof(suziFlat) / sizeof(suziFlat[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::SUZI_SMOOTH:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id,
+                            suziSmooth,
+                            sizeof(suziSmooth) / sizeof(suziSmooth[0]), 2,
+                            false, positions, positionElementsCount);
+        case KnownModels::TOILET:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, toilet,
+                            sizeof(toilet) / sizeof(toilet[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::TREE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, tree,
+                            sizeof(tree) / sizeof(tree[0]), 2, false, positions,
+                            positionElementsCount);
+        case KnownModels::TRIANGLE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, triangle,
+                            sizeof(triangle) / sizeof(triangle[0]), 2, false,
+                            positions, positionElementsCount);
+        case KnownModels::EB408:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, eb408,
+                            sizeof(eb408) / sizeof(eb408[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::EB408_CASE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id,
+                            computerCase,
+                            sizeof(computerCase) / sizeof(computerCase[0]), 2,
+                            true, positions, positionElementsCount);
+        case KnownModels::EB408_CHAIR:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, chair,
+                            sizeof(chair) / sizeof(chair[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::EB408_DOOR:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, door,
+                            sizeof(door) / sizeof(door[0]), 2, true, positions,
+                            positionElementsCount);
+        case KnownModels::EB408_DOOR_FRAME:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, doorFrame,
+                            sizeof(doorFrame) / sizeof(doorFrame[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::EB408_MONITOR:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, monitor,
+                            sizeof(monitor) / sizeof(monitor[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::EB408_TABLE:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, table,
+                            sizeof(table) / sizeof(table[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::EB408_WHITEBOARD:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id,
+                            whiteboard,
+                            sizeof(whiteboard) / sizeof(whiteboard[0]), 2, true,
+                            positions, positionElementsCount);
+        case KnownModels::BEZIER_PLAIN:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id,
+                            bezier_plain,
+                            sizeof(bezier_plain) / sizeof(bezier_plain[0]), 2,
+                            true, positions, positionElementsCount);
+        case KnownModels::BEZIER_CAR:
+            return DrawableObjectFactory::
+                    createInstancedDrawableObjectFromVerticesData(id, car,
+                            sizeof(car) / sizeof(car[0]), 2, true, positions,
+                            positionElementsCount);
         default:
             throw std::invalid_argument("Option "s
                                         + std::to_string((int)modelType)

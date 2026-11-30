@@ -7,45 +7,15 @@
 #endif
 
 #include "Model.h"
+#include "ModelCore.h"
 #include <shaders/ShaderProgram.h>
 
 #include <drawables/Material.h>
 #include <iostream>
-#include <stdexcept>
-#include <string>
-#include <textures/ITexture.h>
 #include <utility>
 #include <vector>
 
 using namespace std::string_literals;
-
-/**
- * @brief Number of dimensions in 3D.
- */
-constexpr int DIMENSIONS_COUNT = 3;
-
-/**
- * @brief Number of values needed for textures.
- */
-constexpr int TEXTURE_DIMS_COUNT = 2;
-
-/**
- * @brief Name of shader uniform variable with material diffuse factors.
- */
-static const std::string MATERIAL_DIFFUSE_FACTOR_UNIFORM_VAR =
-        "material.diffuseFactors";
-
-/**
- * @brief Name of shader uniform variable with material specular factors.
- */
-static const std::string MATERIAL_SPECULAR_FACTOR_UNIFORM_VAR =
-        "material.specularFactors";
-
-/**
- * @brief Name of shader uniform variable with material shininess exponent.
- */
-static const std::string MATERIAL_SHININESS_EXPONENT_FACTOR_UNIFORM_VAR =
-        "material.shininessExponent";
 
 Model::Model(
         GLuint vao, GLuint vbo, GLsizei verticeCount)
@@ -82,56 +52,13 @@ Model& Model::operator=(
 Model Model::fromVerticesData(
         const float* verticesData, size_t arrayElementsCount,
         GLuint attributesCount, bool uses2dTextures) {
-    size_t floatsPerVertex = (size_t)DIMENSIONS_COUNT * attributesCount
-                             + uses2dTextures * TEXTURE_DIMS_COUNT;
-    if (arrayElementsCount % floatsPerVertex != 0) {
-        throw std::invalid_argument(
-                "Supplied array is not divisible by "
-                + std::to_string(DIMENSIONS_COUNT * attributesCount
-                                 + uses2dTextures * TEXTURE_DIMS_COUNT)
-                + "!");
-    }
-
-    size_t verticesCount = arrayElementsCount / floatsPerVertex;
-    GLuint vbo = 0;
-    GLuint vao = 0;
-    glGenBuffers(1, &vbo);      // generate the VBO
-    glGenVertexArrays(1, &vao); // generate the VAO
-
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER,
-            (GLsizeiptr)(arrayElementsCount * sizeof(float)),
-            (const void*)verticesData, GL_STATIC_DRAW);
-
-    addVertexAttributes(attributesCount, uses2dTextures);
-    glBindVertexArray(0);
+    GLuint vao, vbo;
+    size_t verticesCount;
+    ModelCore::createVaoAndVerticesVbo(verticesData, arrayElementsCount,
+            attributesCount, uses2dTextures, vao, vbo, verticesCount);
+    ModelCore::addVertexAttributes(vao, vbo, attributesCount, uses2dTextures);
 
     return Model(vao, vbo, (GLsizei)verticesCount);
-}
-
-void Model::addVertexAttributes(
-        GLuint attributesCount, bool uses2dTextures) {
-    // attributes
-    const GLint attributeSize = DIMENSIONS_COUNT;
-    const GLsizei stride =
-            (GLsizei)((attributesCount * DIMENSIONS_COUNT
-                              + uses2dTextures * TEXTURE_DIMS_COUNT)
-                      * sizeof(float));
-    const int offsetStep = (DIMENSIONS_COUNT * sizeof(float));
-    for (GLuint i = 0; i < attributesCount; i++) {
-        glEnableVertexAttribArray(i);
-        glVertexAttribPointer(i, attributeSize, GL_FLOAT, GL_FALSE, stride,
-                (GLvoid*)((size_t)offsetStep * i));
-    }
-
-    // texture mapping
-    if (uses2dTextures) {
-        glEnableVertexAttribArray(attributesCount);
-        glVertexAttribPointer(attributesCount, TEXTURE_DIMS_COUNT, GL_FLOAT,
-                GL_FALSE, stride,
-                (GLvoid*)((size_t)offsetStep * attributesCount));
-    }
 }
 
 void Model::deleteVao() {
@@ -161,35 +88,14 @@ void Model::draw(
         const std::vector<TexturePtr>& textures,
         const Material& material) const {
     if (this->m_vao != 0 && this->m_vbo != 0) {
-        shaderProgram.use(transformation, textures);
-
-        // apply textures to their texturing units
-        for (const TexturePtr& texture : textures) {
-            glActiveTexture(texture->getTexturingUnit());
-            glBindTexture(texture->getTextureTarget(), texture->getId());
-        }
-
-        // apply material constants
-        shaderProgram.setSupplementalUniformVector(
-                MATERIAL_DIFFUSE_FACTOR_UNIFORM_VAR, material.diffuseFactors);
-        shaderProgram.setSupplementalUniformVector(
-                MATERIAL_SPECULAR_FACTOR_UNIFORM_VAR, material.specularFactors);
-        shaderProgram.setSupplementalUniformFloatValue(
-                MATERIAL_SHININESS_EXPONENT_FACTOR_UNIFORM_VAR,
-                material.shininessExponent);
-
-        // make draw call
-        glBindVertexArray(this->m_vao);
-        glDrawArrays(GL_TRIANGLES, 0,
-                this->m_verticesCount); // mode,first,count
-
-        // unbind VAO and textures from texturing units
-        glBindVertexArray(0);
-        for (auto it = textures.crbegin(); it != textures.crend(); it++) {
-            glActiveTexture((*it)->getTexturingUnit());
-            glBindTexture((*it)->getTextureTarget(), 0);
-        }
-
-        glUseProgram(0);
+        ModelCore::draw(shaderProgram, transformation, textures, material,
+                [this]() { this->makeDrawCall(); });
     }
+}
+
+void Model::makeDrawCall() const {
+    glBindVertexArray(this->m_vao);
+    glDrawArrays(GL_TRIANGLES, 0,
+            this->m_verticesCount); // mode,first,count
+    glBindVertexArray(0);
 }

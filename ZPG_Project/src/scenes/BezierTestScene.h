@@ -6,6 +6,7 @@
 
 #include "AbstractSceneTemplate.h"
 #include "CubicBezierAnimator.h"
+#include <vector>
 
 /**
  * @brief Scene for demonstrating movement along Bezier curves.
@@ -47,4 +48,10 @@ class BezierTestScene : public AbstractSceneTemplate {
      * false.
      */
     static bool isFirstOrLastControlPoint(int index);
+
+    /**
+     * @brief Generates positions for instanced trees.
+     * @return Vector with position floats.
+     */
+    static std::vector<float> generateTreePositions();
 };

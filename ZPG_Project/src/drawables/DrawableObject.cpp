@@ -2,6 +2,7 @@
 //
 // Coded by Zdenek Machu (MAC0690), October 2026
 
+#include "InstancedModel.h"
 #include "Model.h"
 #include <drawables/DrawableObject.h>
 #include <drawables/Material.h>
@@ -19,6 +20,15 @@
 DrawableObject::DrawableObject(
         const ModelPtr& model, Byte id, int pointLightIndex)
     : m_id{id}, m_pointLightIdx{pointLightIndex}, m_material{}, m_model{model},
+      m_instancedModel{std::shared_ptr<InstancedModel>{}},
+      m_transformation{
+              GroupedTransformationFactory::createGroupedTransformation()},
+      m_textures{} {}
+
+DrawableObject::DrawableObject(
+        const InstancedModelPtr& instancedModel, Byte id)
+    : m_id{id}, m_pointLightIdx{pointLightIndexNone()}, m_material{},
+      m_model{std::shared_ptr<Model>{}}, m_instancedModel{instancedModel},
       m_transformation{
               GroupedTransformationFactory::createGroupedTransformation()},
       m_textures{} {}
@@ -30,6 +40,7 @@ DrawableObject::DrawableObject(
               std::exchange(other.m_pointLightIdx, pointLightIndexNone())},
       m_material{std::move(other.m_material)},
       m_model{std::move(other.m_model)},
+      m_instancedModel{std::move(other.m_instancedModel)},
       m_transformation{std::move(other.m_transformation)},
       m_textures{std::move(other.m_textures)} {}
 
@@ -41,7 +52,10 @@ DrawableObject& DrawableObject::addTexture(
 
 DrawableObject DrawableObject::cloneWithoutTransformations(
         Byte newId, int newLightIndex) const {
-    DrawableObject clone = DrawableObject{this->m_model, newId, newLightIndex};
+    DrawableObject clone =
+            this->m_instancedModel
+                    ? DrawableObject{this->m_instancedModel, newId}
+                    : DrawableObject{this->m_model, newId, newLightIndex};
     clone.m_textures = this->m_textures;
     return clone;
 }
@@ -51,6 +65,10 @@ void DrawableObject::draw(
     if (this->m_model) {
         this->m_model->draw(shaderProgram, this->m_transformation->getMatrix(),
                 this->m_textures, this->m_material);
+    } else if (this->m_instancedModel) {
+        this->m_instancedModel->draw(shaderProgram,
+                this->m_transformation->getMatrix(), this->m_textures,
+                this->m_material);
     }
 }
 
@@ -85,3 +103,16 @@ void DrawableObject::setMaterial(
 }
 
 bool DrawableObject::isPointLight() const { return this->m_pointLightIdx >= 0; }
+
+glm::vec3 DrawableObject::findClosestPosition(
+        glm::vec3 guess) const {
+    if (this->m_instancedModel) {
+        return this->m_instancedModel->findClosestPosition(guess);
+    } else {
+        return glm::vec3{0.0f};
+    }
+}
+
+bool DrawableObject::isInstanced() const {
+    return this->m_instancedModel != nullptr;
+}

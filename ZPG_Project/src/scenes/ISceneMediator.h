@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <glm/fwd.hpp>
+
 class DrawableObject;
 class PerspectiveCamera;
 
@@ -56,6 +58,8 @@ class ISceneMediator {
     /**
      * @brief Sets the selected object.
      * @param object Drawable object to set.
+     * @param selectionClickCoordinates Selection click world coordinates.
      */
-    virtual void setSelectedObject(DrawableObject* object) = 0;
+    virtual void setSelectedObject(
+            DrawableObject* object, glm::vec3 selectionClickCoordinates) = 0;
 };

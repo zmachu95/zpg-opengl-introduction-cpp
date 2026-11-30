@@ -147,6 +147,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\drawables\ModelCore.cpp" />
+    <ClCompile Include="src\drawables\InstancedModel.cpp" />
     <ClCompile Include="src\scenes\BezierTestScene.cpp" />
     <ClCompile Include="src\scenes\CubicBezierAnimator.cpp" />
     <ClCompile Include="src\transformations\DynamicTransformation.cpp" />
@@ -197,6 +199,8 @@
     <ClCompile Include="src\textures\Texture2D.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\drawables\ModelCore.h" />
+    <ClInclude Include="src\drawables\InstancedModel.h" />
     <ClInclude Include="src\scenes\BezierTestScene.h" />
     <ClInclude Include="src\scenes\CubicBezierAnimator.h" />
     <ClInclude Include="src\transformations\DynamicTransformation.h" />

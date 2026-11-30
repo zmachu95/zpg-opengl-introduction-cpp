@@ -120,10 +120,10 @@
     <ClCompile Include="src\scenes\ClassroomScene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scenes\AbstractSceneTemplate.cpp">
+    <ClCompile Include="src\scenes\core\AbstractSceneTemplate.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scenes\SceneFactory.cpp">
+    <ClCompile Include="src\scenes\core\SceneFactory.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\scenes\ForestScene.cpp">
@@ -138,19 +138,19 @@
     <ClCompile Include="src\application\ApplicationFactory.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scenes\DrawableObjectInteractionProvider.cpp">
+    <ClCompile Include="src\scenes\core\DrawableObjectInteractionProvider.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\transformations\ConstantTransformation.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scenes\SceneRepository.cpp">
+    <ClCompile Include="src\scenes\core\SceneRepository.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\lighting\LightingManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scenes\CubicBezierAnimator.cpp">
+    <ClCompile Include="src\scenes\core\CubicBezierAnimator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\transformations\DynamicTransformation.cpp">
@@ -160,6 +160,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\drawables\InstancedModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\drawables\ModelCore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -341,7 +344,7 @@
     <ClInclude Include="src\scenes\ClassroomScene.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\scenes\AbstractSceneTemplate.h">
+    <ClInclude Include="src\scenes\core\AbstractSceneTemplate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\scenes\SceneFactory.h">
@@ -362,10 +365,10 @@
     <ClInclude Include="include\application\ApplicationFactory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\scenes\DrawableObjectInteractionProvider.h">
+    <ClInclude Include="src\scenes\core\DrawableObjectInteractionProvider.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\scenes\ISceneMediator.h">
+    <ClInclude Include="src\scenes\core\ISceneMediator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\constants\MouseButtonActions.h">
@@ -377,7 +380,7 @@
     <ClInclude Include="src\transformations\ConstantTransformation.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\scenes\SceneRepository.h">
+    <ClInclude Include="src\scenes\core\SceneRepository.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\lighting\LightingManager.h">
@@ -386,7 +389,7 @@
     <ClInclude Include="include\drawables\Material.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\scenes\CubicBezierAnimator.h">
+    <ClInclude Include="src\scenes\core\CubicBezierAnimator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\transformations\IDynamicTransformation.h">
@@ -399,6 +402,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\drawables\InstancedModel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\drawables\ModelCore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

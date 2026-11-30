@@ -3,7 +3,7 @@
 // Coded by Zdenek Machu (MAC0690), October 2026
 
 #include "SolarSystemScene.h"
-#include "AbstractSceneTemplate.h"
+#include "core/AbstractSceneTemplate.h"
 
 #include <cameras/CameraCommonSettings.h>
 #include <cameras/PerspectiveCamera.h>

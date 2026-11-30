@@ -3,7 +3,7 @@
 // Coded by Zdenek Machu (MAC0690), October 2026
 
 #include "WallclockScene.h"
-#include "AbstractSceneTemplate.h"
+#include "core/AbstractSceneTemplate.h"
 
 #include <cameras/PerspectiveCamera.h>
 #include <drawables/DrawableObject.h>

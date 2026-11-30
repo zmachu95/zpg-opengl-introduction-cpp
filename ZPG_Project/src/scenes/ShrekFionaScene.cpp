@@ -3,12 +3,12 @@
 // Coded by Zdenek Machu (MAC0690), October 2026
 
 #include "ShrekFionaScene.h"
+#include "core/AbstractSceneTemplate.h"
 
 #include <drawables/DrawableObject.h>
 #include <drawables/DrawableObjectFactory.h>
 #include <memory>
 #include <shaders/ShaderProgram.h>
-#include <src/scenes/AbstractSceneTemplate.h>
 #include <textures/ITexture.h>
 #include <textures/TextureFactory.h>
 #include <transformations/IGroupedTransformation.h>

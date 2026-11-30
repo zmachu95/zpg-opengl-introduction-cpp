@@ -3,7 +3,7 @@
 // Coded by Zdenek Machu (MAC0690), October 2026
 
 #include "ForestScene.h"
-#include "AbstractSceneTemplate.h"
+#include "core/AbstractSceneTemplate.h"
 #include <cstdlib>
 #include <drawables/DrawableObject.h>
 #include <drawables/DrawableObjectFactory.h>

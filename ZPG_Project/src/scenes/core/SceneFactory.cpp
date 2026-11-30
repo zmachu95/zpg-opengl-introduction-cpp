@@ -2,15 +2,15 @@
 //
 // Coded by Zdenek Machu (MAC0690), November 2026
 
-#include "BezierTestScene.h"
-#include "ClassroomScene.h"
-#include "ForestScene.h"
-#include "LightingTestScene.h"
-#include "LoginScene.h"
-#include "ShrekFionaScene.h"
-#include "SolarSystemScene.h"
-#include "TriangleScene.h"
-#include "WallclockScene.h"
+#include "..\BezierTestScene.h"
+#include "..\ClassroomScene.h"
+#include "..\ForestScene.h"
+#include "..\LightingTestScene.h"
+#include "..\LoginScene.h"
+#include "..\ShrekFionaScene.h"
+#include "..\SolarSystemScene.h"
+#include "..\TriangleScene.h"
+#include "..\WallclockScene.h"
 #include <memory>
 #include <scenes/SceneFactory.h>
 #include <stdexcept>

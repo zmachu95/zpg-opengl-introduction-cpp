@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "AbstractSceneTemplate.h"
+#include "core/AbstractSceneTemplate.h"
 
 class DrawableObject;
 class ShaderProgram;

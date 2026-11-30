@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include "AbstractSceneTemplate.h"
-#include "CubicBezierAnimator.h"
+#include "core/AbstractSceneTemplate.h"
+#include "core/CubicBezierAnimator.h"
 #include <vector>
 
 /**

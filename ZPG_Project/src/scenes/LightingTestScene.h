@@ -4,8 +4,7 @@
 
 #pragma once
 
-#include "AbstractSceneTemplate.h"
-#include <array>
+#include "core/AbstractSceneTemplate.h"
 
 enum class KeyCodes;
 enum class KeyActions;

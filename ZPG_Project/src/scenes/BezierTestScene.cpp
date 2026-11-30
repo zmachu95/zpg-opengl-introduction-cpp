@@ -3,6 +3,8 @@
 // Coded by Zdenek Machu (MAC0690), November 2026
 
 #include "BezierTestScene.h"
+#include "core/AbstractSceneTemplate.h"
+#include "core/CubicBezierAnimator.h"
 
 #include <cameras/CameraCommonSettings.h>
 #include <cameras/PerspectiveCamera.h>
@@ -10,9 +12,7 @@
 #include <drawables/DrawableObjectFactory.h>
 #include <memory>
 #include <resources/models/bezier/track_curve.h>
-#include <resources/models/tree.h>
 #include <shaders/ShaderProgram.h>
-#include <src/scenes/AbstractSceneTemplate.h>
 #include <textures/ITexture.h>
 #include <textures/TextureFactory.h>
 #include <transformations/IDynamicTransformation.h>
